@@ -1,0 +1,26 @@
+### Lister les taches
+GET http://localhost:8080/api/tasks
+
+### Creer une tache
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Ma premiere tache",
+  "description": "Test de l'API"
+}
+
+### Consulter la tache 1
+GET http://localhost:8080/api/tasks/1
+
+### Modifier la tache 1
+PUT http://localhost:8080/api/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Tache modifiee",
+  "status": "DONE"
+}
+
+### Supprimer la tache 1
+DELETE http://localhost:8080/api/tasks/1
