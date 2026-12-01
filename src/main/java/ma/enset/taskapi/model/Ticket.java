@@ -4,16 +4,19 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
 
 @Entity
-@Table(name = "tasks")
-public class Task {
+@Table(name = "tickets")
+public class Ticket {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,31 +25,45 @@ public class Task {
     @Column(nullable = false, length = 100)
     private String title;
 
-    @Column(length = 500)
+    @Column(length = 1000)
     private String description;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private TaskStatus status;
+    private TicketStatus status;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "created_by_id", nullable = false)
+    private User createdBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_to_id")
+    private User assignedTo;
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Constructeur requis par JPA. */
-    protected Task() {
+    protected Ticket() {
     }
 
-    public Task(String title, String description, TaskStatus status) {
+    public Ticket(String title, String description, User createdBy) {
         this.title = title;
         this.description = description;
-        this.status = status;
+        this.createdBy = createdBy;
+        this.status = TicketStatus.OPEN;
         this.createdAt = Instant.now();
     }
 
-    public void update(String title, String description, TaskStatus status) {
+    public void update(String title, String description, TicketStatus status) {
         this.title = title;
         this.description = description;
-        this.status = status;
+        if (status != null) {
+            this.status = status;
+        }
+    }
+
+    public void assignTo(User technician) {
+        this.assignedTo = technician;
     }
 
     public Long getId() {
@@ -61,8 +78,16 @@ public class Task {
         return description;
     }
 
-    public TaskStatus getStatus() {
+    public TicketStatus getStatus() {
         return status;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public User getAssignedTo() {
+        return assignedTo;
     }
 
     public Instant getCreatedAt() {

@@ -1,0 +1,88 @@
+package ma.enset.taskapi.service;
+
+import ma.enset.taskapi.dto.TicketRequest;
+import ma.enset.taskapi.dto.TicketResponse;
+import ma.enset.taskapi.exception.TicketNotFoundException;
+import ma.enset.taskapi.exception.UserNotFoundException;
+import ma.enset.taskapi.model.Ticket;
+import ma.enset.taskapi.model.User;
+import ma.enset.taskapi.model.UserRole;
+import ma.enset.taskapi.repository.TicketRepository;
+import ma.enset.taskapi.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class TicketService {
+
+    private final TicketRepository ticketRepository;
+    private final UserRepository userRepository;
+
+    public TicketService(TicketRepository ticketRepository, UserRepository userRepository) {
+        this.ticketRepository = ticketRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TicketResponse> findAll(User actor) {
+        List<Ticket> tickets = actor.getRole() == UserRole.ADMIN
+                ? ticketRepository.findAllByOrderByCreatedAtDesc()
+                : ticketRepository.findAllByCreatedByIdOrAssignedToIdOrderByCreatedAtDesc(actor.getId(), actor.getId());
+        return tickets.stream().map(TicketResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TicketResponse findById(Long id, User actor) {
+        return TicketResponse.from(getVisibleTicket(id, actor));
+    }
+
+    public TicketResponse create(TicketRequest request, User actor) {
+        Ticket ticket = new Ticket(request.title(), request.description(), actor);
+        if (request.assignedTechnicianId() != null || Boolean.TRUE.equals(request.clearAssignment())) {
+            requireAdmin(actor);
+            ticket.assignTo(Boolean.TRUE.equals(request.clearAssignment())
+                    ? null : getTechnician(request.assignedTechnicianId()));
+        }
+        if (request.status() != null) {
+            ticket.update(request.title(), request.description(), request.status());
+        }
+        return TicketResponse.from(ticketRepository.save(ticket));
+    }
+
+    public TicketResponse update(Long id, TicketRequest request, User actor) {
+        Ticket ticket = getVisibleTicket(id, actor);
+        if (request.assignedTechnicianId() != null || Boolean.TRUE.equals(request.clearAssignment())) {
+            requireAdmin(actor);
+            ticket.assignTo(Boolean.TRUE.equals(request.clearAssignment())
+                    ? null : getTechnician(request.assignedTechnicianId()));
+        }
+        ticket.update(request.title(), request.description(), request.status());
+        return TicketResponse.from(ticket);
+    }
+
+    private Ticket getVisibleTicket(Long id, User actor) {
+        if (actor.getRole() == UserRole.ADMIN) {
+            return ticketRepository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        }
+        return ticketRepository.findByIdAndCreatedByIdOrIdAndAssignedToId(id, actor.getId(), id, actor.getId())
+                .orElseThrow(() -> new TicketNotFoundException(id));
+    }
+
+    private User getTechnician(Long id) {
+        User technician = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+        if (technician.getRole() != UserRole.TECHNICIAN) {
+            throw new UserNotFoundException(id);
+        }
+        return technician;
+    }
+
+    private void requireAdmin(User actor) {
+        if (actor.getRole() != UserRole.ADMIN) {
+            throw new AccessDeniedException("Seul un administrateur peut assigner un ticket");
+        }
+    }
+}

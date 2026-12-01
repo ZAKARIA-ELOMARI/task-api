@@ -1,26 +1,43 @@
-### Lister les taches
-GET http://localhost:8080/api/tasks
+@baseUrl = http://localhost:8080
+@csrfToken = replace-with-token-from-GET-api-auth-csrf
+@email = technician@example.test
+@password = Change-this-password-2026
 
-### Creer une tache
-POST http://localhost:8080/api/tasks
+### Obtenir un jeton CSRF (copier le champ "token" ci-dessous)
+GET {{baseUrl}}/api/auth/csrf
+
+### Créer un compte technicien
+POST {{baseUrl}}/api/auth/signup
 Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
 
 {
-  "title": "Ma premiere tache",
-  "description": "Test de l'API"
+  "email": "{{email}}",
+  "password": "{{password}}"
 }
 
-### Consulter la tache 1
-GET http://localhost:8080/api/tasks/1
-
-### Modifier la tache 1
-PUT http://localhost:8080/api/tasks/1
+### Se connecter (la session est conservée par REST Client)
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
 
 {
-  "title": "Tache modifiee",
-  "status": "DONE"
+  "email": "{{email}}",
+  "password": "{{password}}"
 }
 
-### Supprimer la tache 1
-DELETE http://localhost:8080/api/tasks/1
+### Compte connecté
+GET {{baseUrl}}/api/auth/me
+
+### Lister les tickets accessibles au compte
+GET {{baseUrl}}/api/tickets
+
+### Créer un ticket
+POST {{baseUrl}}/api/tickets
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "title": "Impossible de se connecter",
+  "description": "Le formulaire de connexion renvoie une erreur."
+}
