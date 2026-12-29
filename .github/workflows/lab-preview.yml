@@ -1,24 +1,24 @@
-# Workflow VOLONTAIREMENT VULNÉRABLE (scénario S5) : « pwn request ».
-# pull_request_target s'exécute avec les secrets et un jeton en écriture, et ce
-# workflow récupère puis exécute le code de la PR (non fiable).
+# Workflow CORRIGÉ (scénario S5) : pull_request exécute le code de la PR sans secret
+# et avec un jeton en lecture seule ; le jeton n'est pas conservé.
 # Le filtre de branche ne correspond à aucune branche : il ne peut pas se déclencher.
 name: Lab preview (S5)
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [lab/aucune-branche-cible]
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   preview:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
       - name: Récupérer le code de la PR
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - name: Construire l'aperçu
         working-directory: frontend
-        run: npm ci && npm run build
+        run: npm ci --ignore-scripts && npm run build
