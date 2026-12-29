@@ -147,18 +147,34 @@ frontend          # Interface React/Vite
 
 ## Documentation sécurité
 
+- [**Rapport technique**](docs/rapport-technique.md) : document principal (Parties 1 à 10,
+  résultats avant/après, limites).
 - [Modélisation des menaces (Partie 2)](docs/threat-model.md) : flux de livraison,
   actifs, frontières de confiance, surfaces d'attaque, matrice STRIDE et contrôles
   prioritaires.
 - [Pipeline CI/CD et durcissement (Partie 3)](docs/ci-cd-pipeline.md) : workflow
-  GitHub Actions, analyse des événements PR, mesures de durcissement, audit
-  zizmor avant/après, paramètres de protection de branche.
+  GitHub Actions, analyse des événements PR, audit zizmor avant/après, architecture
+  finale des gates G1 à G6.
+- [Dépendances et priorisation (Partie 6)](docs/sca-dependances.md) : inventaire,
+  exposition, matrice CVSS/EPSS/KEV.
+- [Scénarios expérimentaux (Partie 9)](docs/scenarios.md) : S1 à S6 et cas réels, avec
+  les runs CI.
+- [Préparation de la soutenance](docs/soutenance.md).
+- Preuves brutes (rapports JSON, SBOM) : [`docs/evidence/`](docs/evidence/).
+
+### Analyses de sécurité en local
+
+```bash
+./scripts/security-scans.sh all      # ou : secrets | sast | sca | container | gates
+```
+
+Docker est nécessaire : les outils (Gitleaks, Semgrep, Trivy, Syft) s'exécutent dans des
+conteneurs figés par digest. Les rapports sont écrits dans `reports/`.
 
 ## Limites
 
 - Les données H2 sont en mémoire et disparaissent à l'arrêt de l'application.
-- Les images de base du `Dockerfile` sont référencées par tag
-  (`node:22-alpine`, `maven:3.9-eclipse-temurin-21`,
-  `eclipse-temurin:21-jre-alpine`) et non par empreinte `@sha256` : ce point sera
-  traité dans la Partie 8 (durcissement et scan Trivy).
-- Le pipeline CI ne contient pas encore d'analyses de sécurité (Parties 4 à 10).
+- Pas de HTTPS en local (à confier à un reverse proxy en production).
+- La protection de la branche `main` (status checks G1 à G6 requis, revue obligatoire) se
+  configure dans les paramètres du dépôt GitHub. Voir le
+  [rapport §16](docs/rapport-technique.md#16-limites-et-risques-résiduels).

@@ -7,8 +7,9 @@
 [`.mvn/wrapper/maven-wrapper.properties`](../.mvn/wrapper/maven-wrapper.properties)
 **Preuves :** [`docs/evidence/part3/`](evidence/part3/)
 
-Ce pipeline sert de socle aux Parties 4 à 10 : Semgrep, Gitleaks, Trivy, Syft, attestation
-et Security Gates s'y ajouteront sous forme d'étapes ou de jobs.
+Ce document décrit la Partie 3, c'est-à-dire le socle du pipeline (job `build`, devenu
+G1). Les Parties 4 à 10 l'ont ensuite étendu à six jobs bloquants (§9 ci-dessous). Le
+détail des analyses se trouve dans le [rapport technique](rapport-technique.md).
 
 ---
 
@@ -233,12 +234,46 @@ Les PR majeures déjà ouvertes sont à fermer, avec le commentaire
 
 ---
 
-## 8. Limites et suite
+## 8. Limites (état final)
 
-- Le pipeline ne fait encore aucune analyse de sécurité : Semgrep, Gitleaks, Trivy et Syft
-  arrivent dans les Parties 4 à 8, les Security Gates dans la Partie 10.
-- L'empreinte SHA-256 publiée avec le JAR provient du même run que le JAR. Elle détecte une
-  corruption, mais pas une substitution de l'artefact et de son empreinte ensemble : il faut
-  une signature, ou une attestation liée à l'identité du workflow (Partie 9).
-- Les dépendances Maven ne sont pas verrouillées par checksum (contrairement à npm). Le SBOM
-  (Partie 7) et l'analyse SCA (Partie 6) compensent en partie.
+- ~~Aucune analyse de sécurité~~ : fait. Six gates G1 à G6 (§9).
+- ~~Empreinte SHA-256 publiée par le même run~~ : traité. Le JAR est désormais **attesté**
+  (provenance SLSA signée par Sigstore, liée à l'identité du workflow) et vérifié par G6,
+  avec un test négatif.
+- Les dépendances Maven ne sont toujours pas verrouillées par checksum (contrairement à
+  npm). Le SBOM attesté et l'analyse SCA compensent en partie ; la vérification des
+  checksums Maven (`-C` / *strict checksums*) reste une piste d'amélioration.
+- La protection de `main` (status checks requis, revue obligatoire) est un réglage du dépôt :
+  sans elle, un gate rouge n'empêche pas techniquement une fusion. C'est une action manuelle
+  du propriétaire.
+- SLSA Build L2 seulement. L3 demanderait un *reusable workflow* isolé pour la provenance.
+
+---
+
+## 9. Architecture finale (Parties 4 à 10)
+
+```mermaid
+flowchart LR
+    ev([push main / lab/**<br/>pull_request vers main<br/>workflow_dispatch]) --> G1 & G2 & G3 & G5
+    G1[G1 · Build et tests<br/>JUnit, JAR + SHA-256] --> G4[G4 · Dépendances et SBOM<br/>Syft → Trivy sbom, npm<br/>EPSS / KEV]
+    G5[G5 · Image Docker<br/>build multi-étapes<br/>Trivy config + image]
+    G2[G2 · Secrets<br/>Gitleaks, historique]
+    G3[G3 · SAST<br/>Semgrep, règles maison]
+    G1 & G2 & G3 & G4 & G5 --> G6[G6 · Provenance<br/>attest + verify<br/>test négatif<br/>main uniquement]
+    G6 --> rel[(artefact<br/>task-api-release)]
+```
+
+| Job | Permissions | Outil (figé par digest) | Bloque si |
+|-----|-------------|-------------------------|-----------|
+| G1 Build et tests | `contents: read` | Maven Wrapper (SHA-256), Node 22 | Test ou compilation en échec |
+| G2 Secrets | `contents: read` | Gitleaks 8.30.1 | Tout secret dans l'historique de la branche |
+| G3 SAST | `contents: read` | Semgrep 1.190.0 | Résultat ERROR |
+| G4 Dépendances | `contents: read` | Syft 1.58.0, Trivy 0.77.0 | CVE CRITICAL corrigeable |
+| G5 Image | `contents: read` | Trivy 0.77.0, Syft | Misconfiguration HIGH/CRITICAL, CVE OS CRITICAL corrigeable |
+| G6 Provenance | `contents: read`, `id-token: write`, `attestations: write` | `actions/attest-build-provenance`, `actions/attest`, `gh` | Vérification impossible ou copie modifiée acceptée |
+
+Les mêmes contrôles s'exécutent en local avec
+[`scripts/security-scans.sh`](../scripts/security-scans.sh) (`all`), et la politique de
+blocage est implémentée dans [`scripts/security_gate.py`](../scripts/security_gate.py).
+Les noms des jobs (`G1 · Build et tests`, etc.) sont ceux à déclarer comme *status checks
+requis* dans la règle de protection de `main`.

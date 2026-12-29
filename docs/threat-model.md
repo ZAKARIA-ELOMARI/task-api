@@ -271,30 +271,33 @@ contrôle bloque le pipeline (Partie 10).
 
 | Priorité | Contrôle | Menaces traitées | Outil / mécanisme | Partie | Gate | État |
 |----------|----------|------------------|-------------------|--------|------|------|
-| **P1** | Protéger `main` : PR obligatoire, 1 revue, status checks requis, pas de force-push | T01, T02, T08, T17 | Branch protection / rulesets GitHub | P3 | — | ❌ |
-| **P1** | Détecter les secrets dans le code et tout l'historique | T04, T11 | Gitleaks (CI + local), push protection GitHub | P5 | ✅ Bloquant | ❌ |
+| **P1** | Protéger `main` : PR obligatoire, 1 revue, status checks requis, pas de force-push | T01, T02, T08, T17 | Branch protection / rulesets GitHub | P3 | — | ⚠️ Manuel (propriétaire du dépôt) ; CODEOWNERS ✅ |
+| **P1** | Détecter les secrets dans le code et tout l'historique | T04, T11 | Gitleaks (CI + local), push protection GitHub | P5 | ✅ Bloquant | ✅ G2 (push protection : manuel) |
 | **P1** | Durcir le workflow : `permissions` minimales, actions figées par SHA, pas de `pull_request_target`, CODEOWNERS sur `.github/` | T08, T09, T10, T11 | GitHub Actions | P3 | — | ✅ Fait ([ci-cd-pipeline.md](ci-cd-pipeline.md)) |
-| **P2** | Analyser les dépendances et prioriser les CVE (CVSS, EPSS, KEV) | T05, T06 | Trivy `fs` | P6 | ✅ Bloquant sur CRITICAL corrigeable | ❌ |
-| **P2** | Analyse statique du code | T03 | Semgrep | P4 | ✅ Bloquant sur ERROR | ❌ |
-| **P2** | Signer et vérifier la provenance des artefacts | T15, T16 | GitHub Artifact Attestations, `gh attestation verify`, Cosign en secours | P9 | ✅ Pas de publication sans attestation | ❌ |
-| **P2** | Durcir le Dockerfile | T13, T14 | Multi-étapes, non-root, `.dockerignore` | P8 | — | ✅ Partiel (manque les digests) |
-| **P3** | Figer les images de base par digest et scanner l'image | T13 | `FROM …@sha256:…`, Trivy `image` + `config` | P8 | ✅ Bloquant sur CRITICAL corrigeable | ❌ |
-| **P3** | Générer et archiver un SBOM CycloneDX | T06, T16 | Syft | P7 | — | ❌ |
+| **P2** | Analyser les dépendances et prioriser les CVE (CVSS, EPSS, KEV) | T05, T06 | Syft + Trivy `sbom`/`fs`, EPSS/KEV | P6 | ✅ Bloquant sur CRITICAL corrigeable | ✅ G4 ([sca-dependances.md](sca-dependances.md)) |
+| **P2** | Analyse statique du code | T03 | Semgrep (+ 6 règles maison testées) | P4 | ✅ Bloquant sur ERROR | ✅ G3 |
+| **P2** | Signer et vérifier la provenance des artefacts | T15, T16 | GitHub Artifact Attestations, `gh attestation verify`, Cosign en secours | P9 | ✅ Pas de publication sans attestation | ✅ G6 (+ test négatif) |
+| **P2** | Durcir le Dockerfile | T13, T14 | Multi-étapes, non-root, `.dockerignore`, JAR `0444` | P8 | — | ✅ Fait |
+| **P3** | Figer les images de base par digest et scanner l'image | T13 | `FROM …@sha256:…`, Trivy `image` + `config` | P8 | ✅ Bloquant (misconfig HIGH/CRITICAL, CVE CRITICAL corrigeable) | ✅ G5 |
+| **P3** | Générer et archiver un SBOM CycloneDX | T06, T16 | Syft | P7 | — | ✅ SBOM du JAR et de l'image, SBOM attesté |
 | **P3** | Vérifier l'intégrité de l'outil de build | T07 | `distributionSha256Sum` dans `maven-wrapper.properties` | P3 | — | ✅ Fait |
 | **P3** | Isoler le cache CI | T12 | Clé de cache liée au lockfile | P3 | — | ✅ Fait |
 | **P3** | Tests automatisés obligatoires | T03, T17 | JUnit (`mvn verify`) | P1, P3 | ✅ Bloquant | ✅ 8 tests, exécutés en CI |
 
-### Politique de Security Gates retenue (préparation de la Partie 10)
+### Politique de Security Gates retenue (mise en œuvre en Partie 10)
 
-Le sujet impose au moins deux gates. Cinq sont prévus :
+Le sujet impose au moins deux gates. Six sont en place dans [`ci.yml`](../.github/workflows/ci.yml) :
 
-1. **G1 Tests** : tout test JUnit en échec bloque le pipeline.
-2. **G2 Secrets** : toute découverte Gitleaks bloque le pipeline.
-3. **G3 SAST** : tout résultat Semgrep de sévérité `ERROR` bloque le pipeline.
-4. **G4 Vulnérabilités** : toute CVE `CRITICAL` (dépendances ou image) **qui a un correctif**
-   bloque le pipeline. Les exceptions vont dans `.trivyignore`, avec une justification et
-   une date d'expiration.
-5. **G5 Provenance** : aucun artefact n'est publié sans attestation vérifiable.
+1. **G1 Build et tests** : tout test JUnit en échec bloque le pipeline.
+2. **G2 Secrets** : toute découverte Gitleaks dans l'historique de la branche bloque.
+3. **G3 SAST** : tout résultat Semgrep de sévérité `ERROR` bloque.
+4. **G4 Dépendances** : toute CVE `CRITICAL` **corrigeable** du JAR ou du frontend bloque.
+   Les exceptions vont dans `.trivyignore.yaml`, avec une justification et une date
+   d'expiration.
+5. **G5 Image** : toute misconfiguration HIGH/CRITICAL du Dockerfile, ou toute CVE système
+   CRITICAL corrigeable, bloque.
+6. **G6 Provenance** : aucun artefact n'est publié sans attestation vérifiée. Le test négatif
+   sur une copie modifiée fait partie du gate.
 
 ---
 
