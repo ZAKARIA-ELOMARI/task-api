@@ -1,6 +1,8 @@
 # Mises à jour automatiques des dépendances (menaces T05, T06, T10, T13)
 # cooldown : une nouvelle version n'est proposée qu'après quelques jours, le temps
 # qu'un paquet compromis publié en urgence soit détecté et retiré.
+# Montées de version MAJEURE ignorées : changements cassants (ex. React 19, Java 25)
+# décidés manuellement ; les vulnérabilités restent suivies par Trivy (Partie 6).
 version: 2
 updates:
   - package-ecosystem: github-actions   # met à jour les SHA figés et leur commentaire de version
@@ -20,6 +22,9 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /frontend
@@ -28,6 +33,12 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    groups:
+      react:   # react et react-dom doivent toujours avoir la même version
+        patterns: ["react", "react-dom"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /
@@ -35,3 +46,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

@@ -195,7 +195,45 @@ classic branch protection rule*) :
 
 ---
 
-## 7. Limites et suite
+## 7. Résultats
+
+### Premier run sur `main` (commit `88ae671`)
+
+Run [#1 `52565648926`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52565648926) :
+✅ **succès en 34 s**, runner `ubuntu-24.04`.
+
+| Étape | Résultat |
+|-------|----------|
+| Récupérer le code → Préparer Java 21 | ✅ |
+| Compiler, tester et empaqueter (`./mvnw -B -ntp verify`) | ✅ 8 tests, 0 échec |
+| Calculer l'empreinte du JAR | ✅ |
+| Artefact `task-api-jar` | 52,6 Mo, digest d'archive `sha256:dcdfb4eb…87da4a`, expiration 05/01/2027 |
+| Artefact `test-reports` | 5,8 Ko |
+
+### Le pipeline a joué son rôle de filtre sur les PR Dependabot
+
+Juste après l'ajout de `dependabot.yml`, Dependabot a ouvert 10 PR. Chacune a déclenché le
+workflow `CI` via `pull_request` :
+
+| PR | Mise à jour | CI | Analyse |
+|----|-------------|----|---------|
+| #5, #7 | `react` 18 → 19 et `react-dom` 18 → 19, **séparément** | ❌ | Versions incompatibles entre elles : le build est bloqué avant fusion |
+| #9, #10 | `@vitejs/plugin-react` 4 → 6, `vite` 6 → 8 | ❌ | Versions majeures cassantes |
+| #2 | Maven 3.10.2 → 3.10.3 (wrapper) | ✅ | Dependabot met aussi à jour `distributionSha256Sum`. Le relecteur (CODEOWNERS) doit vérifier cette empreinte auprès d'Apache |
+| #1, #3, #4 | Images Docker (JRE 25, Maven + JDK 27, Node 26) | ✅ | ⚠️ Faux vert : la CI ne construit pas encore l'image (Partie 8) |
+| #6, #8 | Plugin `maven-wrapper` 3.4.0, Spring Boot 4.2.1 | ✅ | Mises à jour mineures fusionnables après revue |
+
+Mesures prises :
+- `react` et `react-dom` sont regroupés ;
+- les versions **majeures** sont ignorées pour npm, Maven et Docker : ce sont des choix
+  d'architecture à faire à la main, pas des mises à jour de routine.
+
+Les PR majeures déjà ouvertes sont à fermer, avec le commentaire
+`@dependabot ignore this major version`.
+
+---
+
+## 8. Limites et suite
 
 - Le pipeline ne fait encore aucune analyse de sécurité : Semgrep, Gitleaks, Trivy et Syft
   arrivent dans les Parties 4 à 8, les Security Gates dans la Partie 10.
