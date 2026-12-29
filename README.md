@@ -143,6 +143,12 @@ src/main/java/ma/enset/taskapi
 frontend          # Interface React/Vite
 ```
 
+## Documentation sécurité
+
+- [Modélisation des menaces (Partie 2)](docs/threat-model.md) : flux de livraison,
+  actifs, frontières de confiance, surfaces d'attaque, matrice STRIDE et contrôles
+  prioritaires.
+
 ## Limites
 
 - Les données H2 sont en mémoire et disparaissent à l'arrêt de l'application.
