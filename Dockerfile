@@ -14,7 +14,7 @@ COPY src ./src
 COPY --from=frontend-build /workspace/frontend/dist/ ./src/main/resources/static/
 RUN mvn -B verify
 
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 
 WORKDIR /app
 RUN addgroup -S app && adduser -S -G app app
