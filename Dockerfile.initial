@@ -1,5 +1,5 @@
 # Dockerfile initial (volontairement simple) - sera durci dans la Partie 8
-FROM maven:3.9-eclipse-temurin-21
+FROM maven:3.10.2-eclipse-temurin-27
 
 WORKDIR /app
 COPY . .
