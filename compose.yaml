@@ -1,0 +1,11 @@
+# Lancement local avec Docker Compose
+# Les secrets sont lus depuis l'environnement (ou un fichier .env ignoré par Git).
+services:
+  task-api:
+    image: task-api:1.0.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:?définir APP_ADMIN_EMAIL}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?définir APP_ADMIN_PASSWORD}
+      PAYMENT_API_KEY: ${PAYMENT_API_KEY:?définir PAYMENT_API_KEY}
