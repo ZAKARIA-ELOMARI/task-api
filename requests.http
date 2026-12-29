@@ -41,3 +41,7 @@ X-CSRF-TOKEN: {{csrfToken}}
   "title": "Impossible de se connecter",
   "description": "Le formulaire de connexion renvoie une erreur."
 }
+
+### Supprimer un ticket (créateur ou administrateur) — remplacer 1 par l'id du ticket
+DELETE {{baseUrl}}/api/tickets/1
+X-CSRF-TOKEN: {{csrfToken}}

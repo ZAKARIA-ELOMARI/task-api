@@ -156,6 +156,22 @@ function App() {
     }
   }
 
+  async function deleteTicket(ticket) {
+    if (!window.confirm(`Supprimer le ticket #${ticket.id} ?`)) return;
+    setError('');
+    try {
+      await request(`/api/tickets/${ticket.id}`, {
+        method: 'DELETE',
+        headers: { 'X-CSRF-TOKEN': await csrfToken() },
+      });
+      setTickets((current) => current.filter((item) => item.id !== ticket.id));
+      setNotice('Ticket supprimé.');
+    } catch (reason) {
+      setError(reason.message);
+      await loadWorkspace(user);
+    }
+  }
+
   if (busy) return <main className="loading">Chargement…</main>;
 
   if (!user) {
@@ -258,6 +274,9 @@ function App() {
                     {statuses.map((status) => <option value={status} key={status}>{statusNames[status]}</option>)}
                   </select>
                 </label>
+                {(user.role === 'ADMIN' || ticket.createdById === user.id) && (
+                  <button className="danger-button" type="button" onClick={() => deleteTicket(ticket)}>Supprimer</button>
+                )}
               </article>
             ))
           )}

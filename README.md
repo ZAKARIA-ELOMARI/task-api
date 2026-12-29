@@ -18,7 +18,7 @@ Java 21, Spring Boot 4.1.3, Maven, Spring Security, H2 (en mémoire), React, Vit
 ## Installation
 
 ```bash
-git clone https://github.com/<utilisateur>/task-api.git
+git clone https://github.com/ZAKARIA-ELOMARI/task-api.git
 cd task-api
 ```
 
@@ -28,7 +28,8 @@ cd task-api
 mvn verify
 ```
 
-La commande compile le backend, exécute les tests et produit `target/task-api.jar`.
+La commande compile le backend, exécute les 8 tests d'intégration
+(`src/test/java/.../TicketApiTests.java`) et produit `target/task-api.jar`.
 Pour construire l'interface, exécutez `npm install` puis `npm run build` depuis
 le dossier `frontend`. Pendant le développement, démarrez l'API sur le port 8080
 et lancez `npm run dev` dans `frontend` (interface : `http://localhost:5173`).
@@ -53,8 +54,11 @@ React est servie séparément par Vite.
 - Les mots de passe sont stockés sous forme hachée. Les sessions utilisent des
   cookies HttpOnly/SameSite et les modifications sont protégées par CSRF.
 - Pour un déploiement HTTPS, définissez `SESSION_COOKIE_SECURE=true`.
-- L'administrateur voit et assigne tous les tickets. Un technicien ne voit que
-  les tickets qu'il a créés ou qui lui sont assignés.
+- L'administrateur voit, assigne et supprime tous les tickets. Un technicien ne
+  voit que les tickets qu'il a créés ou qui lui sont assignés, et ne peut
+  supprimer que ceux qu'il a créés.
+- Le compte administrateur est créé juste après le démarrage du serveur :
+  attendre quelques secondes avant la première connexion.
 
 Exemple PowerShell (remplacez ces valeurs localement; ne les ajoutez pas au dépôt) :
 
@@ -78,6 +82,22 @@ avec un utilisateur non-root.
 
 Arrêt : `Ctrl+C`, ou `docker stop task-api` depuis un autre terminal.
 
+### Dockerfile initial (référence avant durcissement)
+
+`Dockerfile.initial` conserve la première version, volontairement non durcie
+(image Maven complète à l'exécution, utilisateur root, `COPY . .`, pas de build
+multi-étapes). Elle sert de point de comparaison pour la Partie 8 :
+
+```bash
+docker build -f Dockerfile.initial -t task-api:initial .
+docker build -t task-api:1.0.0 .
+```
+
+| Image              | Taille  | Utilisateur | Étapes |
+|--------------------|---------|-------------|--------|
+| `task-api:initial` | ~1,1 Go | root        | 1      |
+| `task-api:1.0.0`   | ~400 Mo | `app` (non-root) | 3 (frontend, backend, runtime) |
+
 ## Endpoints
 
 | Méthode | URL                   | Description                                   |
@@ -91,6 +111,7 @@ Arrêt : `Ctrl+C`, ou `docker stop task-api` depuis un autre terminal.
 | GET     | `/api/tickets/{id}`   | Consulter un ticket                           |
 | POST    | `/api/tickets`        | Créer un ticket                               |
 | PUT     | `/api/tickets/{id}`   | Modifier statut, sujet, description/assigner  |
+| DELETE  | `/api/tickets/{id}`   | Supprimer un ticket (créateur ou admin)       |
 | GET     | `/api/technicians`    | Lister les techniciens (admin uniquement)     |
 
 Exemple de ticket :
@@ -125,7 +146,8 @@ frontend          # Interface React/Vite
 ## Limites
 
 - Les données H2 sont en mémoire et disparaissent à l'arrêt de l'application.
-- Dockerfile volontairement basique : exécution en root, image de construction
-  conservée à l'exécution, tags non figés par empreinte, `COPY . .` sans
-  `.dockerignore`. Ces points seront traités dans la Partie 8 (durcissement).
-- Pas encore de pipeline CI/CD.
+- Les images de base du `Dockerfile` sont référencées par tag
+  (`node:22-alpine`, `maven:3.9-eclipse-temurin-21`,
+  `eclipse-temurin:21-jre-alpine`) et non par empreinte `@sha256` : ce point sera
+  traité dans la Partie 8 (durcissement et scan Trivy).
+- Pas encore de pipeline CI/CD (Partie 3).

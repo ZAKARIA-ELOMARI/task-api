@@ -64,6 +64,14 @@ public class TicketService {
         return TicketResponse.from(ticket);
     }
 
+    public void delete(Long id, User actor) {
+        Ticket ticket = getVisibleTicket(id, actor);
+        if (actor.getRole() != UserRole.ADMIN && !ticket.getCreatedBy().getId().equals(actor.getId())) {
+            throw new AccessDeniedException("Seul le créateur du ticket ou un administrateur peut le supprimer");
+        }
+        ticketRepository.delete(ticket);
+    }
+
     private Ticket getVisibleTicket(Long id, User actor) {
         if (actor.getRole() == UserRole.ADMIN) {
             return ticketRepository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));

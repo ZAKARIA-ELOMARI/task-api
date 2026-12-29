@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -158,6 +159,79 @@ class TicketApiTests {
                         .session(technicianSession))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void creatorCanDeleteOwnTicketButOthersCannot() throws Exception {
+        MockHttpSession ownerSession = signupAndLogin("creator@example.test");
+        long ticketId = createTicket(ownerSession, "Imprimante en panne");
+
+        MockHttpSession otherSession = signupAndLogin("stranger@example.test");
+        mockMvc.perform(delete("/api/tickets/{id}", ticketId)
+                        .session(otherSession)
+                        .with(csrf()))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/api/tickets/{id}", ticketId)
+                        .with(csrf()))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(delete("/api/tickets/{id}", ticketId)
+                        .session(ownerSession))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/tickets/{id}", ticketId)
+                        .session(ownerSession)
+                        .with(csrf()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/tickets/{id}", ticketId)
+                        .session(ownerSession))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void assignedTechnicianCannotDeleteButAdministratorCan() throws Exception {
+        User admin = userRepository.save(new User(
+                "admin@example.test", passwordEncoder.encode(PASSWORD), UserRole.ADMIN));
+        User technician = userRepository.save(new User(
+                "assigned@example.test", passwordEncoder.encode(PASSWORD), UserRole.TECHNICIAN));
+        MockHttpSession adminSession = login(admin.getEmail());
+
+        mockMvc.perform(post("/api/tickets")
+                        .session(adminSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"Poste lent","assignedTechnicianId":%d}
+                                """.formatted(technician.getId())))
+                .andExpect(status().isCreated());
+        long ticketId = ticketRepository.findAll().get(0).getId();
+
+        mockMvc.perform(delete("/api/tickets/{id}", ticketId)
+                        .session(login(technician.getEmail()))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/tickets/{id}", ticketId)
+                        .session(adminSession)
+                        .with(csrf()))
+                .andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertEquals(0, ticketRepository.count());
+    }
+
+    private long createTicket(MockHttpSession session, String title) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/tickets")
+                        .session(session)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"%s"}
+                                """.formatted(title)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return Long.parseLong(com.jayway.jsonpath.JsonPath.read(
+                result.getResponse().getContentAsString(), "$.id").toString());
     }
 
     private MockHttpSession signupAndLogin(String email) throws Exception {

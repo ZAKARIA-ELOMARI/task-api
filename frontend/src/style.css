@@ -32,6 +32,8 @@ textarea { resize: vertical; }
 .primary-button:hover { background: #3e55ca; }
 .secondary-button { color: #485574; background: #f0f2f8; }
 .secondary-button:hover { background: #e6e9f2; }
+.danger-button { justify-self: end; min-height: 32px; padding: 0 12px; border: 1px solid #f1c6c6; border-radius: 8px; color: #b42318; background: #fff5f5; font-size: 12px; font-weight: 700; }
+.danger-button:hover { background: #fde8e8; }
 .text-button { display: block; margin: 20px auto 0; padding: 5px; border: 0; color: #4b63dc; background: none; font-size: 13px; font-weight: 600; }
 .alert { padding: 12px 14px; border-radius: 10px; font-size: 13px; }
 .error { border: 1px solid #f1c7c7; color: #a53d3d; background: #fff4f3; }
