@@ -72,6 +72,7 @@ jobs:
         run: |
           cd target
           sha256sum task-api.jar | tee task-api.jar.sha256
+          echo "::notice title=SHA-256 task-api.jar::$(cut -d' ' -f1 task-api.jar.sha256)"
           {
             echo "### Artefact"
             echo '```'
@@ -312,6 +313,13 @@ jobs:
           print(f"- Émetteur OIDC : {cert.get('issuer')} · Runner : {cert.get('runnerEnvironment')}")
           print(f"- Type de prédicat : {stmt.get('predicateType')}")
           EOF
+          python3 - <<'EOF'
+          import json
+          v = json.load(open("reports/provenance-verification.json"))[0].get("verificationResult", {})
+          cert = v.get("signature", {}).get("certificate", {})
+          digest = ((v.get("statement", {}).get("subject") or [{}])[0].get("digest") or {}).get("sha256")
+          print(f"::notice title=G6 Provenance vérifiée::sha256={digest} source={cert.get('sourceRepositoryURI')}@{cert.get('sourceRepositoryDigest')} ref={cert.get('sourceRepositoryRef')} signer={cert.get('buildSignerURI')} issuer={cert.get('issuer')} runner={cert.get('runnerEnvironment')}")
+          EOF
 
       - name: Test négatif (une copie modifiée doit être rejetée)
         env:
@@ -325,6 +333,7 @@ jobs:
             exit 1
           fi
           echo "OK : la copie modifiée ne satisfait pas la vérification" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=G6 Test négatif::Copie modifiée (sha256=$(sha256sum "$RUNNER_TEMP/task-api-modifie.jar" | cut -d' ' -f1)) rejetée par gh attestation verify"
 
       - name: Publier la livraison vérifiée (JAR, SBOM, attestations)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
