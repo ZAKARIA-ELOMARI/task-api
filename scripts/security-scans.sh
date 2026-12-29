@@ -44,8 +44,11 @@ trivy() { tool -v "$(host_path "$CACHE_DIR"):/cache" "$TRIVY_IMAGE" --cache-dir 
 syft() { tool "$SYFT_IMAGE" "$@"; }
 
 scan_secrets() {
-  echo "==> Gitleaks : historique Git complet"
-  tool "$GITLEAKS_IMAGE" git --config .gitleaks.toml --redact --no-banner --exit-code 0 \
+  echo "==> Gitleaks : historique complet de la branche analysée (HEAD)"
+  # --log-opts=HEAD : sans cette option, Gitleaks lit « git log --all » et un secret
+  # présent sur une AUTRE branche ferait échouer le gate de toutes les branches.
+  # La surveillance de l'ensemble du dépôt relève du secret scanning de GitHub.
+  tool "$GITLEAKS_IMAGE" git --log-opts=HEAD --config .gitleaks.toml --redact --no-banner --exit-code 0 \
     --report-format json --report-path reports/gitleaks.json .
 }
 
