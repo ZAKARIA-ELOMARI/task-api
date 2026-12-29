@@ -1,0 +1,12 @@
+# Fichiers sensibles de la chaîne d'approvisionnement (menaces T07, T08, T13).
+# Avec la règle « Require review from Code Owners », toute modification de ces
+# fichiers exige l'approbation d'un des responsables (l'auteur ne peut pas s'auto-approuver).
+/.github/                     @ZAKARIA-ELOMARI @Hamza-Elbk
+/.mvn/                        @ZAKARIA-ELOMARI @Hamza-Elbk
+/mvnw                         @ZAKARIA-ELOMARI @Hamza-Elbk
+/mvnw.cmd                     @ZAKARIA-ELOMARI @Hamza-Elbk
+/pom.xml                      @ZAKARIA-ELOMARI @Hamza-Elbk
+/frontend/package.json        @ZAKARIA-ELOMARI @Hamza-Elbk
+/frontend/package-lock.json   @ZAKARIA-ELOMARI @Hamza-Elbk
+/Dockerfile                   @ZAKARIA-ELOMARI @Hamza-Elbk
+/.dockerignore                @ZAKARIA-ELOMARI @Hamza-Elbk

@@ -1,0 +1,37 @@
+# Mises à jour automatiques des dépendances (menaces T05, T06, T10, T13)
+# cooldown : une nouvelle version n'est proposée qu'après quelques jours, le temps
+# qu'un paquet compromis publié en urgence soit détecté et retiré.
+version: 2
+updates:
+  - package-ecosystem: github-actions   # met à jour les SHA figés et leur commentaire de version
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

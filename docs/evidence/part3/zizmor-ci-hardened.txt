@@ -1,0 +1,3 @@
+ INFO zizmor: 🌈 zizmor v1.33.1
+No findings to report. Good job!
+ INFO audit: zizmor: 🌈 completed .github/workflows/ci.yml

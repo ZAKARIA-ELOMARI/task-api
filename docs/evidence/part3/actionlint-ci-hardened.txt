@@ -1,0 +1,2 @@
+$ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -no-color
+(aucune sortie, code de retour 0 : aucune erreur détectée dans .github/workflows/ci.yml)

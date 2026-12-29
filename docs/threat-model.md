@@ -273,16 +273,16 @@ contrôle bloque le pipeline (Partie 10).
 |----------|----------|------------------|-------------------|--------|------|------|
 | **P1** | Protéger `main` : PR obligatoire, 1 revue, status checks requis, pas de force-push | T01, T02, T08, T17 | Branch protection / rulesets GitHub | P3 | — | ❌ |
 | **P1** | Détecter les secrets dans le code et tout l'historique | T04, T11 | Gitleaks (CI + local), push protection GitHub | P5 | ✅ Bloquant | ❌ |
-| **P1** | Durcir le workflow : `permissions` minimales, actions figées par SHA, pas de `pull_request_target`, CODEOWNERS sur `.github/` | T08, T09, T10, T11 | GitHub Actions | P3 | — | ❌ |
+| **P1** | Durcir le workflow : `permissions` minimales, actions figées par SHA, pas de `pull_request_target`, CODEOWNERS sur `.github/` | T08, T09, T10, T11 | GitHub Actions | P3 | — | ✅ Fait ([ci-cd-pipeline.md](ci-cd-pipeline.md)) |
 | **P2** | Analyser les dépendances et prioriser les CVE (CVSS, EPSS, KEV) | T05, T06 | Trivy `fs` | P6 | ✅ Bloquant sur CRITICAL corrigeable | ❌ |
 | **P2** | Analyse statique du code | T03 | Semgrep | P4 | ✅ Bloquant sur ERROR | ❌ |
 | **P2** | Signer et vérifier la provenance des artefacts | T15, T16 | GitHub Artifact Attestations, `gh attestation verify`, Cosign en secours | P9 | ✅ Pas de publication sans attestation | ❌ |
 | **P2** | Durcir le Dockerfile | T13, T14 | Multi-étapes, non-root, `.dockerignore` | P8 | — | ✅ Partiel (manque les digests) |
 | **P3** | Figer les images de base par digest et scanner l'image | T13 | `FROM …@sha256:…`, Trivy `image` + `config` | P8 | ✅ Bloquant sur CRITICAL corrigeable | ❌ |
 | **P3** | Générer et archiver un SBOM CycloneDX | T06, T16 | Syft | P7 | — | ❌ |
-| **P3** | Vérifier l'intégrité de l'outil de build | T07 | `distributionSha256Sum` dans `maven-wrapper.properties` | P3 | — | ❌ |
-| **P3** | Isoler le cache CI | T12 | Clé de cache liée au lockfile | P3 | — | ❌ |
-| **P3** | Tests automatisés obligatoires | T03, T17 | JUnit (`mvn verify`) | P1, P3 | ✅ Bloquant | ✅ 8 tests (exécution locale) |
+| **P3** | Vérifier l'intégrité de l'outil de build | T07 | `distributionSha256Sum` dans `maven-wrapper.properties` | P3 | — | ✅ Fait |
+| **P3** | Isoler le cache CI | T12 | Clé de cache liée au lockfile | P3 | — | ✅ Fait |
+| **P3** | Tests automatisés obligatoires | T03, T17 | JUnit (`mvn verify`) | P1, P3 | ✅ Bloquant | ✅ 8 tests, exécutés en CI |
 
 ### Politique de Security Gates retenue (préparation de la Partie 10)
 

@@ -1,0 +1,20 @@
+# Test d'intégrité du Maven Wrapper (menace T07), exécuté le 29/12/2026
+
+## 1. Empreintes de la distribution apache-maven-3.10.2-bin.zip
+SHA-512 publiée par Maven Central (repo.maven.apache.org) :
+a24007fbf26eb885de8ba07c54fa05bb12e97082d16bfcd37283708b9db60232768435a0165ef0ed7c1309af843c11bf797f9959b9ca0a7343b055a165d8761c
+SHA-512 publiée par Apache (dlcdn.apache.org), source indépendante :
+a24007fbf26eb885de8ba07c54fa05bb12e97082d16bfcd37283708b9db60232768435a0165ef0ed7c1309af843c11bf797f9959b9ca0a7343b055a165d8761c
+SHA-512 calculée localement : identique (a24007fb…5d8761c)
+SHA-256 calculée localement, inscrite dans .mvn/wrapper/maven-wrapper.properties :
+7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df
+
+## 2. Empreinte correcte : la distribution est acceptée
+$ ./mvnw -v
+Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)
+Java version: 21.0.12.1, vendor: Eclipse Adoptium
+
+## 3. Empreinte falsifiée (distributionSha256Sum=0000…) : la distribution est rejetée
+$ ./mvnw -v
+Error: Failed to validate Maven distribution SHA-256, your Maven distribution might be compromised.
+If you updated your Maven version, you need to update the specified distributionSha256Sum property.

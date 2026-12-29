@@ -1,5 +1,7 @@
 # Ticket Desk
 
+[![CI](https://github.com/ZAKARIA-ELOMARI/task-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ZAKARIA-ELOMARI/task-api/actions/workflows/ci.yml)
+
 Application de gestion de tickets pour le projet de module n°2 :
 **DevSecOps et sécurisation de la chaîne d'approvisionnement logicielle**
 (ENSET Mohammedia, Sécurité des applications).
@@ -148,6 +150,9 @@ frontend          # Interface React/Vite
 - [Modélisation des menaces (Partie 2)](docs/threat-model.md) : flux de livraison,
   actifs, frontières de confiance, surfaces d'attaque, matrice STRIDE et contrôles
   prioritaires.
+- [Pipeline CI/CD et durcissement (Partie 3)](docs/ci-cd-pipeline.md) : workflow
+  GitHub Actions, analyse des événements PR, mesures de durcissement, audit
+  zizmor avant/après, paramètres de protection de branche.
 
 ## Limites
 
@@ -156,4 +161,4 @@ frontend          # Interface React/Vite
   (`node:22-alpine`, `maven:3.9-eclipse-temurin-21`,
   `eclipse-temurin:21-jre-alpine`) et non par empreinte `@sha256` : ce point sera
   traité dans la Partie 8 (durcissement et scan Trivy).
-- Pas encore de pipeline CI/CD (Partie 3).
+- Le pipeline CI ne contient pas encore d'analyses de sécurité (Parties 4 à 10).

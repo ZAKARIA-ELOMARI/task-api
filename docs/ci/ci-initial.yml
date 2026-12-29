@@ -1,0 +1,46 @@
+# Version INITIALE (non durcie) du workflow : conservée uniquement pour la
+# comparaison avant/après de la Partie 3. Ce fichier n'est PAS exécuté :
+# il est hors de .github/workflows/. Workflow actif : .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+  pull_request_target:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm install
+          npm run build
+          cp -r dist/. ../src/main/resources/static/
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Build
+        run: mvn -B verify
+
+      - name: Notify
+        run: echo "Build de ${{ github.event.pull_request.title }} terminé"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: task-api-jar
+          path: target/task-api.jar
