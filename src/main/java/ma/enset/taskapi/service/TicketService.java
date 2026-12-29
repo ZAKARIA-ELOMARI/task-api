@@ -78,11 +78,11 @@ public class TicketService {
     }
 
     @Transactional(readOnly = true)
-    @SuppressWarnings("unchecked")
     public List<TicketResponse> search(String keyword, User actor) {
-        // DÉFAUT VOLONTAIRE (scénario S1) : requête SQL construite par concaténation
-        List<Ticket> tickets = entityManager.createNativeQuery(
-                "SELECT * FROM tickets WHERE LOWER(title) LIKE LOWER('%" + keyword + "%')", Ticket.class)
+        // CORRECTION (scénario S1) : requête JPQL paramétrée, la saisie n'est jamais interprétée comme du SQL
+        List<Ticket> tickets = entityManager.createQuery(
+                        "SELECT t FROM Ticket t WHERE LOWER(t.title) LIKE LOWER(:pattern)", Ticket.class)
+                .setParameter("pattern", "%" + keyword + "%")
                 .getResultList();
         return tickets.stream().filter(ticket -> isVisible(ticket, actor)).map(TicketResponse::from).toList();
     }
