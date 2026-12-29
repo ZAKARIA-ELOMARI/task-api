@@ -94,7 +94,7 @@ run_gates() {
   "$PYTHON" scripts/security_gate.py trivy reports/trivy-dockerfile.json \
     --gate "G5 Configuration Docker" --fail-on HIGH,CRITICAL || status=1
   "$PYTHON" scripts/security_gate.py trivy reports/trivy-image.json \
-    --gate "G4 Image Docker" --fail-on CRITICAL --fixable-only || status=1
+    --gate "G5 Image Docker" --fail-on CRITICAL --fixable-only || status=1
   return $status
 }
 

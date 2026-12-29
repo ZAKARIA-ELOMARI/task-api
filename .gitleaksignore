@@ -1,0 +1,7 @@
+# Exceptions Gitleaks : une ligne = une empreinte exacte (commit:fichier:règle:ligne).
+# Chaque exception est justifiée ici et dans docs/secrets-gitleaks.md. Elle ne couvre
+# que cette occurrence : toute nouvelle occurrence, même identique, sera détectée.
+#
+# Faux positif : valeur fictive « admin123456 » dans le fichier de tests unitaires des
+# règles Semgrep (code volontairement vulnérable, jamais compilé ni exécuté).
+634b1e0c22f7b437b2c5f13318afa42c32d5a742:.semgrep/task-api-rules.java:task-api-admin-password:46

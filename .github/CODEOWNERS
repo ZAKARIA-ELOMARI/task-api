@@ -15,5 +15,6 @@
 /.semgrep/                    @ZAKARIA-ELOMARI @Hamza-Elbk
 /.semgrepignore               @ZAKARIA-ELOMARI @Hamza-Elbk
 /.gitleaks.toml               @ZAKARIA-ELOMARI @Hamza-Elbk
+/.gitleaksignore              @ZAKARIA-ELOMARI @Hamza-Elbk
 /.trivyignore.yaml            @ZAKARIA-ELOMARI @Hamza-Elbk
 /scripts/                     @ZAKARIA-ELOMARI @Hamza-Elbk
