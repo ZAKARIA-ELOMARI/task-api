@@ -9,6 +9,8 @@ import ma.enset.taskapi.model.User;
 import ma.enset.taskapi.model.UserRole;
 import ma.enset.taskapi.repository.TicketRepository;
 import ma.enset.taskapi.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,9 @@ public class TicketService {
 
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public TicketService(TicketRepository ticketRepository, UserRepository userRepository) {
         this.ticketRepository = ticketRepository;
@@ -70,6 +75,22 @@ public class TicketService {
             throw new AccessDeniedException("Seul le créateur du ticket ou un administrateur peut le supprimer");
         }
         ticketRepository.delete(ticket);
+    }
+
+    @Transactional(readOnly = true)
+    @SuppressWarnings("unchecked")
+    public List<TicketResponse> search(String keyword, User actor) {
+        // DÉFAUT VOLONTAIRE (scénario S1) : requête SQL construite par concaténation
+        List<Ticket> tickets = entityManager.createNativeQuery(
+                "SELECT * FROM tickets WHERE LOWER(title) LIKE LOWER('%" + keyword + "%')", Ticket.class)
+                .getResultList();
+        return tickets.stream().filter(ticket -> isVisible(ticket, actor)).map(TicketResponse::from).toList();
+    }
+
+    private boolean isVisible(Ticket ticket, User actor) {
+        return actor.getRole() == UserRole.ADMIN
+                || ticket.getCreatedBy().getId().equals(actor.getId())
+                || (ticket.getAssignedTo() != null && ticket.getAssignedTo().getId().equals(actor.getId()));
     }
 
     private Ticket getVisibleTicket(Long id, User actor) {

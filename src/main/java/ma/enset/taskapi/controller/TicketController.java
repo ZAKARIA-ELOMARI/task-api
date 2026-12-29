@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,6 +39,11 @@ public class TicketController {
     @GetMapping("/tickets")
     public List<TicketResponse> findAll(@AuthenticationPrincipal User user) {
         return ticketService.findAll(user);
+    }
+
+    @GetMapping("/tickets/search")
+    public List<TicketResponse> search(@RequestParam("q") String keyword, @AuthenticationPrincipal User user) {
+        return ticketService.search(keyword, user);
     }
 
     @GetMapping("/tickets/{id}")
