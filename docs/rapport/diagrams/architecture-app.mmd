@@ -1,0 +1,8 @@
+flowchart TB
+    nav([Navigateur]) -->|cookie de session HttpOnly<br/>+ jeton CSRF| spa[Interface React 18<br/>servie par Spring Boot]
+    spa -->|/api/*| sec[Spring Security<br/>session, CSRF, CSP, rôles]
+    sec --> ctl[Contrôleurs REST<br/>AuthController, TicketController]
+    ctl --> svc[Services<br/>règles d'autorisation métier]
+    svc --> repo[Spring Data JPA]
+    repo --> db[(H2 en mémoire)]
+    boot[AdminBootstrap<br/>APP_ADMIN_EMAIL / APP_ADMIN_PASSWORD] -.->|au démarrage| repo

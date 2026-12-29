@@ -149,6 +149,8 @@ frontend          # Interface React/Vite
 
 - [**Rapport technique**](docs/rapport-technique.md) : document principal (Parties 1 à 10,
   résultats avant/après, limites).
+  Version LaTeX avec captures d'écran : [`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf)
+  (source [`rapport.tex`](docs/rapport/rapport.tex), compilation : `pdflatex rapport.tex` deux fois).
 - [Modélisation des menaces (Partie 2)](docs/threat-model.md) : flux de livraison,
   actifs, frontières de confiance, surfaces d'attaque, matrice STRIDE et contrôles
   prioritaires.

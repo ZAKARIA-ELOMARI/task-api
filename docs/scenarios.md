@@ -13,12 +13,12 @@ Lien des runs : `https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/<id>`
 
 | # | Branche | Commit du défaut | Run (défaut) | Commit correctif | Run (correctif) |
 |---|---------|------------------|--------------|------------------|-----------------|
-| S1 | `lab/s1-sast-sqli` | `00b5445` | [#18 `52578258317`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578258317) ❌ | `758922a` | RUN_S1_FIX |
-| S2 | `lab/s2-secret` | `80f0549` | [#19 `52578271251`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578271251) ❌ | `5bcf44d` (naïf) puis `944b01c` | RUN_S2_FIX |
-| S3 | `lab/s3-vulnerable-dependency` | `252d0aa` | RUN_S3 | `bb35f30` | RUN_S3_FIX |
-| S4 | `lab/s4-docker-root` | `cc23ec5` | RUN_S4 | `7bf46e7` | RUN_S4_FIX |
-| S5 | `lab/s5-workflow-pr-target` | `e0325c3` | RUN_S5 | `2bf100d` | RUN_S5_FIX |
-| S6 | `main` (contrôle intégré) | — | RUN_S6 | — | — |
+| S1 | `lab/s1-sast-sqli` | `00b5445` | [#18 `52578258317`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578258317) ❌ | `758922a` | [#26 `52580164780`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52580164780) ✅ |
+| S2 | `lab/s2-secret` | `80f0549` | [#19 `52578271251`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578271251) ❌ | `5bcf44d` (naïf) puis `944b01c` | [#27 `52580217163`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52580217163) ❌ puis [#31 `52582079931`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52582079931) ✅ |
+| S3 | `lab/s3-vulnerable-dependency` | `252d0aa` | [#20 `52578349556`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578349556) ❌ | `bb35f30` | [#28 `52580228311`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52580228311) ✅ |
+| S4 | `lab/s4-docker-root` | `cc23ec5` | [#21 `52578368715`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578368715) ❌ | `7bf46e7` | [#29 `52580237928`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52580237928) ✅ |
+| S5 | `lab/s5-workflow-pr-target` | `e0325c3` | [#22 `52578379785`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578379785) ❌ | `2bf100d` | [#30 `52580248128`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52580248128) ✅ |
+| S6 | `main` (contrôle intégré) | — | [#32 `52583731258`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52583731258) ✅ | — | — |
 
 ---
 
@@ -120,7 +120,13 @@ Lien des runs : `https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/<id>`
    - Gate G4 : bloque sur toute CVE CRITICAL corrigeable.
 3. **Procédure.** Commit `252d0aa` (ajout de la dépendance dans `pom.xml`), poussé sur
    `lab/s3-vulnerable-dependency`.
-4. **Résultat observé.** RESULT_S3
+4. **Résultat observé.** Run #20 : **G4 échoue** sur deux CVE CRITICAL de `log4j-core` 2.14.1 :
+   - CVE-2021-44228 (Log4Shell, exécution de code à distance), corrigée en 2.15.0 ;
+   - CVE-2021-45046 (correctif incomplet de la précédente), corrigée en 2.16.0.
+
+   Le gate indique pour chacune le composant, la version corrigée et la sévérité. Le rapport
+   de priorisation classe Log4Shell en **P1** (inscrite au KEV). L'échec de G2 dans ce même
+   run est le cas R3 (contamination par la branche S2).
 5. **Impact.** Exécution de code à distance via une recherche JNDI, si la bibliothèque est un
    jour utilisée pour journaliser une saisie utilisateur. Ici, l'analyse d'exposition
    ([`sca-dependances.md`](sca-dependances.md)) montre que la bibliothèque est **présente
@@ -143,7 +149,12 @@ Lien des runs : `https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/<id>`
    - Gate G5 : bloque sur toute misconfiguration HIGH/CRITICAL et sur toute CVE système
      CRITICAL corrigeable.
 3. **Procédure.** Commit `cc23ec5` (ligne `USER` retirée), poussé sur `lab/s4-docker-root`.
-4. **Résultat observé.** RESULT_S4
+4. **Résultat observé.** Run #21 : **deux gates échouent indépendamment** :
+   - **G5** : Trivy `DS-0002`, « Image user should not be 'root' » (HIGH) ;
+   - **G3** : la règle Semgrep `missing-user-entrypoint` (`p/dockerfile`) signale `Dockerfile:42`.
+
+   Cette défense en profondeur est utile : même si l'un des outils était désactivé, le
+   défaut serait bloqué. L'échec de G2 est le cas R3.
 5. **Impact.**
    - Un attaquant ayant exécuté du code obtient root dans le conteneur.
    - Il peut installer des outils (`apk add`) et remplacer `app.jar`.
@@ -171,7 +182,9 @@ Lien des runs : `https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/<id>`
 3. **Procédure.** Commit `e0325c3` : ajout de `.github/workflows/lab-preview.yml`. Par
    sécurité, son filtre de branche (`lab/aucune-branche-cible`) ne correspond à **aucune**
    branche : le workflow ne peut pas se déclencher réellement.
-4. **Résultat observé.** RESULT_S5
+4. **Résultat observé.** Run #22 : **G3 échoue** sur la règle `pull-request-target-code-checkout`
+   (`p/github-actions`), à `.github/workflows/lab-preview.yml:18` (l'étape de checkout de
+   `github.event.pull_request.head.sha`). L'échec de G2 est le cas R3.
 5. **Impact.**
    - N'importe quel compte GitHub ouvrant une PR depuis un fork exécute son code avec un jeton
      `contents: write`.
@@ -202,7 +215,19 @@ Lien des runs : `https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/<id>`
    1. vérification de l'artefact original ;
    2. copie du JAR, à laquelle on ajoute des octets (`printf 'tampered' >> copie`) ;
    3. vérification de la copie, **qui doit échouer**.
-4. **Résultat observé.** RESULT_S6
+4. **Résultat observé.** Run #32 sur `main` (commit `0d032e5`) : **G6 réussit**, avec ces annotations publiques :
+   - **Provenance vérifiée** : `sha256=81c903b2…f8c751`,
+     `source=…/task-api@0d032e51…`, `ref=refs/heads/main`,
+     `signer=…/.github/workflows/ci.yml@refs/heads/main`,
+     `issuer=https://token.actions.githubusercontent.com`, `runner=github-hosted` ;
+   - **Test négatif** : la copie modifiée (`sha256=2564b8e7…acdfb7`) est **rejetée** par
+     `gh attestation verify`.
+
+   Le même contrôle est passé au vert sur le run #24 (`7028fd5`).
+
+   Observation : l'empreinte du JAR est **identique** (`81c903b2…`) sur tous les runs dont le
+   code n'a pas changé. Le build est donc reproductible : n'importe qui peut reconstruire le
+   JAR et comparer son empreinte avec celle de l'attestation.
 5. **Impact évité.** Sans vérification de provenance, un JAR piégé avec le même nom de
    fichier serait déployé sans que rien ne le distingue de l'original.
 6. **Correction.** Aucune : c'est un contrôle préventif. Un artefact sans attestation valide
@@ -253,8 +278,27 @@ le dépôt cloné contient toutes les branches, et `gitleaks git` analysait l'en
 
 Conséquences : faux échec d'une branche saine, et perte de lisibilité des résultats.
 
+L'effet s'est étendu jusqu'à **`main`** : le run #23
+([`52578517163`](https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/52578517163),
+commit `8dbf8c8`) a échoué sur G2, et G6 n'a donc pas produit de provenance. Les runs de
+défaut S3, S4 et S5 (#20 à #22) affichent aussi cet échec G2, en plus de leur échec propre.
+
 Correction : `--log-opts=HEAD`, qui limite l'analyse à l'historique de la branche analysée
-(commit `7028fd5`). Le secret de S2 reste détecté sur sa propre branche.
+(commit `7028fd5`). Le run #24 de `main` est revenu au vert, et le secret de S2 reste détecté
+sur sa propre branche (#27).
 
 Leçon : le **périmètre** d'un contrôle doit être explicité, sous peine de faux positifs ou
 de faux négatifs.
+
+### R4 — Le gate G2 bloque notre propre documentation
+
+Pendant la rédaction de ce document, l'analyse locale (`scripts/security-scans.sh secrets`)
+a bloqué le commit : `docs/scenarios.md` citait en exemple la valeur fictive complète de S2
+sous la forme `APP_ADMIN_PASSWORD: "…"`.
+
+- **Analyse :** la règle maison détecte aussi le secret dans un fichier Markdown. C'est le
+  comportement voulu : un secret réel copié dans une documentation fuit tout autant.
+- **Correction :** la valeur est décrite sans être recopiée, avant tout push. Le commit
+  n'ayant pas été publié, aucune réécriture d'historique n'a été nécessaire.
+- **Leçon :** lancer les contrôles **avant** le push. Un hook `pre-commit` Gitleaks serait
+  l'étape suivante.

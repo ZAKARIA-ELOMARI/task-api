@@ -1,0 +1,980 @@
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\documentclass[11pt,a4paper]{report}
+
+% ==========================================
+% PACKAGES FONDAMENTAUX
+% ==========================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[hmargin=2.2cm, vmargin=2.5cm]{geometry}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{charter}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{listings}
+
+% ==========================================
+% CHARTE GRAPHIQUE ET STYLISATION
+% ==========================================
+\definecolor{auditred}{RGB}{140, 25, 25}
+\definecolor{auditdark}{RGB}{40, 45, 50}
+\definecolor{auditgray}{RGB}{245, 247, 250}
+
+% Couleurs des niveaux (tableaux)
+\definecolor{rfaible}{RGB}{198, 230, 200}
+\definecolor{rmoyen}{RGB}{252, 226, 160}
+\definecolor{releve}{RGB}{240, 170, 165}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=auditdark,
+    filecolor=auditred,
+    urlcolor=auditred,
+    pdftitle={DevSecOps et sécurisation de la chaîne d'approvisionnement logicielle},
+    pdfauthor={Hamza EL BAIK, Zakaria EL OMARI}
+}
+
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries\color{auditred}}{\thechapter.}{0.5em}{}[\vspace{0.2cm}\titlerule]
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{auditdark}}{\thesection~--}{0.5em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{auditdark}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{auditdark}}{}{0em}{}
+
+% Encarts professionnels
+\newtcolorbox{infobox}[1][Information]{
+  colback=auditgray, colframe=auditdark, boxrule=0.8pt, arc=2mm,
+  title={\textbf{#1}}, fonttitle=\normalsize\color{white}, left=5pt, right=5pt
+}
+
+\captionsetup[table]{
+    labelfont={bf, color=auditred}, textfont={it, color=auditdark},
+    labelsep=endash, justification=centering
+}
+\captionsetup[figure]{
+    labelfont={bf, color=auditred}, textfont={it, color=auditdark},
+    labelsep=endash, justification=centering
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{auditdark}{\footnotesize \leftmark}}
+\fancyhead[R]{\textcolor{auditdark}{\footnotesize \thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{auditred}\leaders\hrule height \headrulewidth\hfill}}
+
+% Colonnes utilitaires
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\nivF}[1]{\cellcolor{rfaible}\textbf{#1}}
+\newcommand{\nivM}[1]{\cellcolor{rmoyen}\textbf{#1}}
+\newcommand{\nivE}[1]{\cellcolor{releve}\textbf{#1}}
+
+% Verdicts des gates
+\newcommand{\ok}{\nivF{OK}}
+\newcommand{\bloque}{\nivE{Bloqué}}
+\newcommand{\partiel}{\nivM{Partiel}}
+\newcommand{\runko}[1]{\cellcolor{releve}\textbf{\run{#1}{Bloqué}}}
+\newcommand{\runok}[1]{\cellcolor{rfaible}\textbf{\run{#1}{OK}}}
+
+% Code en ligne (souligné, tirets, points autorisés ; pas de % ni de #)
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+\Urlmuskip=0mu plus 0.2mu
+\setlength{\emergencystretch}{3em}
+
+% Blocs de code
+\lstset{
+  basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  breaklines=true, frame=single, rulecolor=\color{auditdark!40},
+  backgroundcolor=\color{auditgray}, xleftmargin=4pt, xrightmargin=4pt,
+  showstringspaces=false, upquote=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1
+           {É}{{\'E}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {·}{{$\cdot$}}1 {→}{{$\rightarrow$}}1
+}
+
+% Liens vers les runs GitHub Actions
+\newcommand{\repo}{https://github.com/ZAKARIA-ELOMARI/task-api}
+\newcommand{\run}[2]{\href{https://github.com/ZAKARIA-ELOMARI/task-api/actions/runs/#1}{#2}}
+
+% Captures d'écran : si le fichier n'existe pas encore, un cadre indique quoi capturer.
+\newcommand{\capture}[3][0.95\linewidth]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{captures/#2}{%
+    \fcolorbox{auditdark!40}{white}{\includegraphics[width=#1]{captures/#2}}%
+  }{%
+    \fcolorbox{auditred}{auditgray}{\parbox[c][3.2cm][c]{0.85\linewidth}{\centering
+      \textbf{\color{auditred}Capture à insérer}\\[0.2cm]
+      \small fichier \texttt{captures/\detokenize{#2}}\\[0.1cm] #3}}%
+  }
+  \caption{#3}
+  \end{figure}}
+
+% ==========================================
+% NUMÉROS DE RUN (GitHub Actions)
+% ==========================================
+\newcommand{\runMain}{52583731258}      % #32 run vert de main (commit 0d032e5)
+\newcommand{\runMainNum}{32}
+\newcommand{\runRone}{52575766017}      % #13 R1 Tomcat bloqué
+\newcommand{\runRoneOk}{52577304833}    % #15 R1 corrigé
+\newcommand{\runSone}{52578258317}      % #18 S1 défaut
+\newcommand{\runSoneFix}{52580164780}
+\newcommand{\runStwo}{52578271251}      % #19 S2 défaut
+\newcommand{\runStwoNaive}{52580217163}
+\newcommand{\runStwoFix}{52582079931}
+\newcommand{\runSthree}{52578349556}
+\newcommand{\runSthreeFix}{52580228311}
+\newcommand{\runSfour}{52578368715}
+\newcommand{\runSfourFix}{52580237928}
+\newcommand{\runSfive}{52578379785}
+\newcommand{\runSfiveFix}{52580248128}
+
+
+% Résultats observés des scénarios
+\newcommand{\resultSthree}{run \run{\runSthree}{\#20} : \textbf{G4 échoue} sur deux CVE CRITICAL de \code{log4j-core} 2.14.1, CVE-2021-44228 (Log4Shell, corrigée en 2.15.0) et CVE-2021-45046 (correctif incomplet, corrigée en 2.16.0). Priorisation : \nivE{P1} (KEV).}
+\newcommand{\resultSfour}{run \run{\runSfour}{\#21} : \textbf{deux gates échouent indépendamment}, G5 (Trivy \code{DS-0002}, \og Image user should not be 'root' \fg, HIGH) et G3 (Semgrep \code{missing-user-entrypoint} sur \code{Dockerfile:42}). Défense en profondeur : un outil désactivé ne suffirait pas à laisser passer le défaut.}
+\newcommand{\resultSfive}{run \run{\runSfive}{\#22} : \textbf{G3 échoue} sur la règle \code{pull-request-target-code-checkout} (\code{p/github-actions}), à \code{.github/workflows/lab-preview.yml:18}.}
+\newcommand{\resultSsix}{run \run{\runMain}{\#32} sur \code{main} : \textbf{G6 réussit}. Provenance vérifiée pour \code{sha256=81c903b2...f8c751}, source \code{task-api@0d032e51}, \code{ref=refs/heads/main}, signataire \code{.github/workflows/ci.yml@refs/heads/main}, émetteur \code{token.actions.githubusercontent.com}, runner hébergé. La copie modifiée (\code{sha256=2564b8e7...acdfb7}) est \textbf{rejetée}. L'empreinte du JAR est identique sur tous les runs sans changement de code : le build est reproductible.}
+
+% ==========================================
+% CORPS DU DOCUMENT
+% ==========================================
+\setlength{\headheight}{16pt}
+
+\begin{document}
+\begin{titlepage}
+    \vspace*{2cm}
+    \noindent\rule{\linewidth}{1.5pt}\\[0.5cm]
+    \begin{flushleft}
+        {\fontsize{26}{32}\selectfont\bfseries\color{auditred} DevSecOps et sécurisation de la chaîne d'approvisionnement logicielle}\\[0.5cm]
+        {\Large\color{auditdark} Projet de module n\textsuperscript{o}\,2 -- Sécurité des applications}\\[0.3cm]
+        {\large\color{auditdark} Application \emph{Ticket Desk} (\texttt{task-api})}
+    \end{flushleft}
+    \noindent\rule{\linewidth}{1.5pt}\\[1.2cm]
+
+    \begin{infobox}[Références]
+    \small
+    \textbf{Dépôt :} \url{https://github.com/ZAKARIA-ELOMARI/task-api}\\
+    \textbf{Référentiels :} OWASP A03:2025 -- Software Supply Chain Failures ; SLSA v1.0 ; STRIDE\\
+    \textbf{Preuves :} runs GitHub Actions publics, rapports d'outils dans \texttt{docs/evidence/}, commits
+    \end{infobox}
+
+    \vfill
+
+    \begin{flushright}
+        \large
+        \textbf{Hamza EL BAIK}\\
+        \textbf{Zakaria EL OMARI}\\
+        \textit{ENSET Mohammedia}\\[0.2cm]
+        {\normalsize 29 décembre 2026}
+    \end{flushright}
+    \vspace{2cm}
+\end{titlepage}
+\tableofcontents\newpage
+\listoffigures\newpage
+
+% ------------------------------------------------------------------
+\chapter{Présentation du projet}
+
+Une application peut être compromise sans qu'aucune ligne de son code ne soit fautive : par
+une dépendance vulnérable, un secret publié, une action CI piégée, une image de base non
+fiable ou un artefact substitué. Le projet consiste à prendre une application simple et à
+\textbf{sécuriser toute sa chaîne de production}, du poste du développeur jusqu'à l'artefact
+livré.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{C{0.6cm} L{4.2cm} Y}
+\toprule
+\textbf{\#} & \textbf{Objectif du sujet} & \textbf{Réalisation} \\
+\midrule
+1 & Application minimale fonctionnelle & API REST Spring Boot + interface React, CRUD complet, 8 tests d'intégration \\
+2 & Pipeline CI/CD & GitHub Actions, 6 jobs (G1 à G6), déclenché sur \code{push}, \code{pull_request} et manuellement \\
+3 & Analyse statique & Semgrep : 6 règlesets publics + 6 règles propres au projet, testées unitairement \\
+4 & Détection de secrets & Gitleaks sur l'historique Git, règle propre au projet, valeurs masquées \\
+5 & Dépendances vulnérables & Trivy sur le SBOM du JAR et le lockfile npm, priorisation CVSS/EPSS/KEV \\
+6 & Sécurité des images & Trivy (configuration + paquets système), Dockerfile durci \\
+7 & Inventaire des composants & SBOM CycloneDX 1.7 (Syft) du JAR et de l'image, attesté \\
+8 & Sécuriser le pipeline & Moindre privilège, actions figées par SHA, audit zizmor : 11 $\rightarrow$ 0 constat \\
+9 & Intégrité et provenance & Attestation SLSA (Sigstore) vérifiée automatiquement, test d'un artefact modifié \\
+10 & Décisions automatiques & 6 Security Gates bloquants, avec un mécanisme d'exception encadré \\
+\bottomrule
+\end{tabularx}
+\caption{Objectifs du sujet et réalisations}
+\end{table}
+
+\begin{infobox}[Périmètre]
+Pas de déploiement public, pas de Kubernetes ni de microservices, conformément au sujet.
+Toutes les expérimentations utilisent des secrets \textbf{fictifs} et des branches de
+laboratoire \code{lab/*}, jamais fusionnées.
+\end{infobox}
+
+% ------------------------------------------------------------------
+\chapter{Architecture de l'application}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\linewidth]{img/architecture-app.png}
+\caption{Architecture de l'application Ticket Desk}
+\end{figure}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{3.6cm} Y}
+\toprule
+\textbf{Élément} & \textbf{Choix} \\
+\midrule
+Langage / framework & Java 21, Spring Boot \textbf{4.1.4} (Tomcat 11.0.30), Maven (wrapper vérifié par SHA-256) \\
+Données & H2 en mémoire (\code{create-drop}), entités \code{User} (rôles \code{ADMIN}, \code{TECHNICIAN}) et \code{Ticket} \\
+Interface & React 18 + Vite 6, intégrée au JAR (\code{resources/static}) \\
+Conteneur & Dockerfile multi-étapes durci (chapitre~\ref{ch:docker}) \\
+Tests & 8 tests d'intégration MockMvc (authentification, CSRF, autorisations, CRUD) \\
+\bottomrule
+\end{tabularx}
+\caption{Choix techniques}
+\end{table}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{2.6cm} L{5.2cm} Y}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Accès} \\
+\midrule
+POST & \code{/api/auth/signup}, \code{/api/auth/login} & Public (CSRF requis) \\
+POST / GET & \code{/api/auth/logout}, \code{/api/auth/me} & Authentifié \\
+GET / POST & \code{/api/tickets} & Authentifié (liste filtrée par rôle) \\
+GET / PUT / DELETE & \code{/api/tickets/{id}} & Créateur, technicien assigné ou admin. DELETE : créateur ou admin \\
+GET & \code{/api/technicians} & Admin \\
+\bottomrule
+\end{tabularx}
+\caption{API REST}
+\end{table}
+
+\textbf{Sécurité applicative intégrée :}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item mots de passe hachés en PBKDF2 ;
+  \item session avec cookie \code{HttpOnly} / \code{SameSite=Lax} et protection CSRF ;
+  \item en-têtes CSP et \code{X-Frame-Options: DENY} ;
+  \item une inscription publique ne crée que des techniciens ; aucun compte administrateur n'existe par défaut ;
+  \item un utilisateur qui n'a pas accès à un ticket reçoit \code{404} (pas de divulgation de son existence).
+\end{itemize}
+
+\capture[0.8\linewidth]{app-login.png}{Interface Ticket Desk : page de connexion (conteneur durci, exécuté en local)}
+\capture[0.8\linewidth]{app-tickets.png}{Interface Ticket Desk : administrateur connecté, création et suivi des tickets}
+
+% ------------------------------------------------------------------
+\chapter{Architecture du pipeline CI/CD}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{img/pipeline.png}
+\caption{Pipeline GitHub Actions et Security Gates G1 à G6}
+\end{figure}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{3.3cm} Y L{4.2cm}}
+\toprule
+\textbf{Job} & \textbf{Rôle} & \textbf{Permissions du jeton} \\
+\midrule
+G1 · Build et tests & Frontend, \code{./mvnw verify} (8 tests), arbre des dépendances, JAR + empreinte & \code{contents: read} \\
+G2 · Secrets & Gitleaks sur l'historique de la branche & \code{contents: read} \\
+G3 · SAST & Semgrep (règlesets publics + projet) & \code{contents: read} \\
+G4 · Dépendances & SBOM Syft du JAR, Trivy, priorisation EPSS/KEV & \code{contents: read} \\
+G5 · Image Docker & Trivy config, build, Trivy image (OS), SBOM image & \code{contents: read} \\
+G6 · Provenance & Attestations, vérification, test négatif, livraison & \code{contents: read}, \code{id-token: write}, \code{attestations: write} \\
+\bottomrule
+\end{tabularx}
+\caption{Jobs du pipeline et permissions}
+\end{table}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{2.4cm} L{1.6cm} Y}
+\toprule
+\textbf{Outil} & \textbf{Version} & \textbf{Référence figée} \\
+\midrule
+Semgrep & 1.190.0 & \code{semgrep/semgrep@sha256:7addb2e7...} \\
+Gitleaks & 8.30.1 & \code{ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0...} \\
+Trivy & 0.77.0 & \code{aquasec/trivy@sha256:6c905f47...} \\
+Syft & 1.58.0 & \code{anchore/syft@sha256:1be4f32a...} \\
+Actions GitHub & -- & checkout v7.0.1, setup-java v6.3.0, setup-node v7.2.0, upload/download-artifact, attest-build-provenance v4.2.2, attest v4.2.2 : SHA de commit complet, vérifié par \code{git ls-remote} \\
+\bottomrule
+\end{tabularx}
+\caption{Outils, tous figés par version et empreinte}
+\end{table}
+
+\textbf{Choix d'architecture :}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Un script commun} pour la CI et le poste local (\code{scripts/security-scans.sh}) : mêmes images, mêmes options. Les gates sont décidés par \code{scripts/security_gate.py} (résumé, annotations, code retour).
+  \item \textbf{Les outils tournent dans des conteneurs non-root, sans socket Docker.} L'image est passée à Trivy et Syft sous forme d'archive \code{docker save} : un outil compromis ne peut pas piloter le démon Docker du runner.
+  \item \textbf{G6 n'atteste que ce qui a franchi tous les gates}, et uniquement sur \code{main}. Les PR et les branches de laboratoire n'obtiennent jamais de provenance.
+\end{itemize}
+
+\textbf{Durcissement du workflow (Partie 3).} Le workflow naïf de référence
+(\code{docs/ci/ci-initial.yml}) cumulait 11 constats zizmor (dont 6 \emph{high}) :
+déclencheur \code{pull_request_target}, actions par tag mutable, jeton par défaut, identifiants
+persistés. Le workflow final n'en a plus aucun.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{4.8cm} Y}
+\toprule
+\textbf{Mesure} & \textbf{Effet} \\
+\midrule
+\code{permissions: {}} au niveau du workflow & Le jeton n'a aucun droit par défaut ; chaque job déclare le strict nécessaire \\
+Actions figées par SHA complet & Un tag réécrit (cas \code{tj-actions/changed-files}, 2025) n'a plus d'effet \\
+\code{persist-credentials: false} & Le jeton n'est pas laissé dans \code{.git/config} pour les étapes suivantes \\
+\code{pull_request} uniquement & Les PR de forks s'exécutent sans secrets et avec un jeton en lecture seule \\
+\code{npm ci --ignore-scripts} & Les scripts \code{postinstall} des dépendances ne s'exécutent pas \\
+\code{distributionSha256Sum} du Maven Wrapper & Une distribution Maven altérée est refusée \\
+Dependabot avec délai de 7 jours & Le temps de détecter une version malveillante avant de l'adopter \\
+CODEOWNERS sur \code{.github/} et les fichiers d'exception & Toute modification du pipeline ou d'une exception exige une revue \\
+\bottomrule
+\end{tabularx}
+\caption{Mesures de durcissement du pipeline}
+\end{table}
+
+\capture{actions-runs.png}{Liste des runs du workflow CI : runs verts sur \texttt{main}, runs bloqués sur les branches de laboratoire}
+
+% ------------------------------------------------------------------
+\chapter{Modélisation des menaces}
+
+Document complet : \code{docs/threat-model.md}, avec le diagramme des flux, 12 actifs,
+7 frontières de confiance, 13 surfaces d'attaque et une matrice STRIDE de 18 menaces.
+
+\textbf{Méthode :} STRIDE appliqué à chaque composant qui traverse une frontière de confiance
+(poste $\rightarrow$ GitHub $\rightarrow$ runner $\rightarrow$ registres publics $\rightarrow$
+stockage d'artefacts $\rightarrow$ consommateur). Le risque est coté
+\emph{probabilité $\times$ impact} (1 à 3 chacun).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{img/supply-chain-flow.png}
+\caption{Flux de la chaîne d'approvisionnement et frontières de confiance}
+\end{figure}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{C{1.2cm} L{3.6cm} Y C{1.8cm}}
+\toprule
+\textbf{Risque} & \textbf{Menaces} & \textbf{Contrôle mis en place} & \textbf{État} \\
+\midrule
+\nivE{9} & T02 modification non autorisée du code & Protection de branche + CODEOWNERS & \partiel \\
+\nivE{9} & T04 fuite de secret & G2 Gitleaks + règle projet + exceptions par empreinte & \ok \\
+\nivM{6} & T05 / T06 dépendance vulnérable ou malveillante & G4 (SBOM + Trivy), \code{npm ci --ignore-scripts}, Dependabot avec délai & \ok \\
+\nivM{6} & T08 à T11 pipeline, jeton, actions, secrets CI & \code{permissions: {}}, SHA figés, \code{pull_request} seul, zizmor 0 constat, Semgrep \code{p/github-actions} & \ok \\
+\nivM{6} & T14 configuration de conteneur & Dockerfile durci, G5 & \ok \\
+\nivM{6} & T15 / T16 substitution, absence de provenance & G6 : attestation SLSA + vérification + test négatif & \ok \\
+\nivM{6} & T01 usurpation de contributeur & Commits signés, 2FA & \partiel \\
+\nivF{3--4} & T03, T07, T12, T13, T17 & G3, wrapper vérifié, cache isolé, digests, gates requis & \ok \\
+\bottomrule
+\end{tabularx}
+\caption{État des menaces à la fin du projet}
+\end{table}
+
+\emph{Partiel} : CODEOWNERS est livré, mais la règle de protection de branche et la
+signature des commits sont des réglages du dépôt et des comptes (chapitre~\ref{ch:limites}).
+
+% ------------------------------------------------------------------
+\chapter{Méthodologie de sécurité}
+
+\begin{enumerate}[leftmargin=*, itemsep=4pt]
+  \item \textbf{Shift-left et défense en profondeur.} Chaque frontière de confiance reçoit au
+        moins un contrôle automatisé. Aucun contrôle unique n'est supposé suffisant : S2 a
+        montré un faux négatif de Gitleaks.
+  \item \textbf{Cycle appliqué à chaque outil :} analyse, tri (vrai positif, faux positif,
+        vrai positif non exploitable), priorisation (CVSS, EPSS, KEV, exposition), correction,
+        nouvelle analyse, preuve (run public, rapport archivé).
+  \item \textbf{Décision automatisée, mais explicable.} Un gate ne bloque que sur un critère
+        écrit (chapitre~\ref{ch:gates}), et chaque blocage produit une annotation qui désigne
+        le fichier, la ligne et la règle.
+  \item \textbf{Exceptions limitées} à une ligne, une empreinte ou un identifiant ;
+        justifiées ; relues (CODEOWNERS) ; datées si possible.
+  \item \textbf{Expérimentation isolée.} Chaque défaut volontaire est introduit dans une
+        branche \code{lab/*}, avec un commit « défaut » puis un commit « correction ».
+  \item \textbf{Reproductibilité.} Les outils sont figés par digest et les commandes sont
+        identiques en local et en CI.
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\chapter{Analyse statique du code (SAST) : Semgrep}
+
+\textbf{Configuration :} règlesets publics \code{p/java}, \code{p/javascript}, \code{p/react},
+\code{p/dockerfile}, \code{p/owasp-top-ten}, \code{p/github-actions} ; règles du projet dans
+\code{.semgrep/task-api-rules.yml}, toutes de sévérité ERROR.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{5.8cm} Y C{1.6cm}}
+\toprule
+\textbf{Règle} & \textbf{Défaut ciblé} & \textbf{CWE} \\
+\midrule
+\code{spring-csrf-protection-disabled} & \code{csrf(...disable...)} & 352 \\
+\code{sql-built-by-string-concatenation} & SQL/JPQL construit par concaténation, \code{String.format} ou \code{formatted} & 89 \\
+\code{api-routes-permit-all} & \code{requestMatchers("/api/**").permitAll()} & 306 \\
+\code{weak-password-encoder} & \code{NoOpPasswordEncoder}, MD5, SHA-1 & 916 \\
+\code{secret-default-value-in-config} & Valeur par défaut d'un mot de passe dans \code{@Value} & 798 \\
+\code{hardcoded-password-literal} & Constante de mot de passe codée en dur & 798 \\
+\bottomrule
+\end{tabularx}
+\caption{Règles Semgrep propres au projet (testées : \texttt{semgrep --test}, 6/6)}
+\end{table}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{4.6cm} C{1.2cm} C{1.4cm} Y}
+\toprule
+\textbf{Campagne} & \textbf{Règles} & \textbf{Résultats} & \textbf{Analyse} \\
+\midrule
+Règlesets ciblés (Java, JS, React, Dockerfile, OWASP) & 172 & \nivF{0} & Code applicatif sain : requêtes Spring Data dérivées, CSRF actif, PBKDF2 \\
+Règlesets étendus (\code{p/default}, \code{p/security-audit}, \code{p/secrets}...) & -- & \nivM{6} & Tous dans \code{docs/ci/ci-initial.yml} (workflow de référence non exécuté) \\
+Règles du projet & 6 & \nivM{1} & \code{hardcoded-password-literal} sur la constante \code{PASSWORD} d'un test \\
+\bottomrule
+\end{tabularx}
+\caption{Première campagne Semgrep sur le code initial}
+\end{table}
+
+\textbf{Tri des résultats :}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{6 vrais positifs non exploitables} : \code{docs/ci/ci-initial.yml} est la version
+        volontairement vulnérable du workflow, gardée comme référence. Elle n'est jamais exécutée
+        et est exclue dans \code{.semgrepignore}, avec justification.
+  \item \textbf{1 faux positif} : mot de passe fictif d'un utilisateur de test dans une base H2 en
+        mémoire. Exception sur \textbf{une seule ligne} (\code{// nosemgrep: ...}) avec commentaire.
+        La règle reste active partout ailleurs, tests compris.
+\end{itemize}
+
+\textbf{Défaut volontaire (S1) :} une recherche de tickets construite par concaténation SQL est
+détectée par \textbf{deux règles indépendantes}, ce qui bloque G3 (section~\ref{sec:s1}).
+
+\textbf{Limite :} Semgrep Community analyse principalement à l'intérieur d'une fonction. Un flux
+de données qui traverse plusieurs classes peut lui échapper ; la revue de code reste nécessaire.
+
+% ------------------------------------------------------------------
+\chapter{Analyse des secrets : Gitleaks}
+
+\textbf{Configuration :} \code{.gitleaks.toml} reprend les règles par défaut et ajoute la règle
+\code{task-api-admin-password} : \code{APP_ADMIN_PASSWORD} affecté d'une valeur littérale de 12
+caractères ou plus. Gitleaks est lancé avec \code{--redact} : les rapports donnent la règle, le
+fichier, la ligne, le commit et l'empreinte, \textbf{jamais la valeur}.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{5.2cm} Y C{1.7cm}}
+\toprule
+\textbf{Étape} & \textbf{Résultat} & \textbf{G2} \\
+\midrule
+Historique initial (10 commits) & Aucun secret : administrateur configuré par variable d'environnement & \ok \\
+Premier run CI des gates (R2) & Faux positif \code{admin123456} dans la fixture des règles Semgrep. Exception par \textbf{empreinte exacte} (\code{.gitleaksignore}) & \bloque \\
+S2 : \code{compose.yaml} avec secrets fictifs & Mot de passe détecté ; clé d'API générique \textbf{non détectée} (faux négatif) & \bloque \\
+S2 : correctif naïf & Le secret reste dans l'historique & \bloque \\
+S2 : réécriture de l'historique & -- & \ok \\
+R3 : contamination entre branches & \code{git log --all} lisait la branche S2 depuis toutes les branches. Corrigé par \code{--log-opts=HEAD} & \ok \\
+R4 : notre propre documentation & La valeur fictive recopiée dans un document Markdown est bloquée en local, avant le push & \bloque \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats Gitleaks}
+\end{table}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{4cm} Y}
+\toprule
+\textbf{Besoin} & \textbf{Solution} \\
+\midrule
+Secret d'exécution & Variable d'environnement injectée au lancement (\code{docker run -e}, \code{compose} avec \code{${VAR:?}}, \code{.env} ignoré). En production : gestionnaire de secrets (Vault, AWS Secrets Manager) avec rotation \\
+Secret CI/CD & GitHub \textbf{Environments} avec relecteurs requis ; jamais exposés aux PR de forks \\
+Authentification du pipeline & \textbf{OIDC} : jetons de quelques minutes plutôt que des secrets permanents (déjà le cas pour Sigstore en G6) \\
+Prévention & Push protection et secret scanning de GitHub, Gitleaks en hook \emph{pre-commit}, G2 en CI \\
+Réaction à une fuite & 1) \textbf{révoquer / faire tourner} le secret ; 2) purger l'historique (\code{git filter-repo}) ; 3) contacter le support GitHub ; 4) lire les journaux d'accès du service \\
+\bottomrule
+\end{tabularx}
+\caption{Gestion des secrets proposée}
+\end{table}
+
+% ------------------------------------------------------------------
+\chapter{Analyse des dépendances (SCA) : Trivy}
+
+\textbf{Inventaire :} 7 dépendances Maven directes et 110 transitives ; le JAR livré contient
+76 bibliothèques ; le frontend a 4 dépendances directes verrouillées dans \code{package-lock.json}.
+
+\textbf{Méthode retenue :} analyser le \textbf{SBOM du JAR réellement livré} plutôt que le
+\code{pom.xml}. La première tentative sur \code{pom.xml} a fait télécharger à Trivy les POM
+parents depuis Maven Central, ce qui a déclenché un \textbf{blocage temporaire de notre adresse
+IP} (HTTP 429). Le SBOM correspond exactement à ce qui est livré et ne dépend pas du réseau.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{3.5cm} Y Y}
+\toprule
+\textbf{Critère} & \textbf{CVE-2026-118028 (Tomcat, R1)} & \textbf{CVE-2021-44228 (Log4Shell, S3)} \\
+\midrule
+Score CVSS & 9.1 & 10.0 \\
+Exposition & Faille du \code{RewriteValve}, \textbf{non configuré} & \code{log4j-core} présent mais \textbf{jamais appelé} (Spring Boot utilise Logback) \\
+Exploitation connue & Absente du KEV ; EPSS 0,52 \% & \textbf{Présente dans le KEV} ; EPSS très élevé \\
+Version corrigée & Tomcat 11.0.29 (Spring Boot 4.1.4) & 2.17.1 \\
+Impact potentiel & Contournement de règles de réécriture & Exécution de code à distance (JNDI) \\
+Score / priorité & 9,6 $\rightarrow$ \nivM{P2} & $\geq$ 10 + KEV $\rightarrow$ \nivE{P1} \\
+Décision & \textbf{Corriger} (version corrective) & \textbf{Supprimer} (dépendance inutile) \\
+\bottomrule
+\end{tabularx}
+\caption{Matrice de priorisation (score = CVSS + 3 si KEV + 2 ou 1 selon EPSS + 0,5 si correctif)}
+\end{table}
+
+\begin{infobox}[Présence, exposition, exploitabilité]
+Une CVE détectée ne signifie pas que l'application est exploitable. Le rapport distingue
+la \textbf{présence} du composant (SBOM), son \textbf{exposition} (fonctionnalité atteignable)
+et les \textbf{conditions d'exploitation} (CVSS, EPSS, KEV). Le gate G4 bloque malgré tout toute
+CVE CRITICAL corrigeable : l'exposition peut changer sans que la dépendance change, et la
+correction coûte peu. Si la correction est impossible, une exception \textbf{datée}
+(\code{expired_at}) est possible dans \code{.trivyignore.yaml}.
+\end{infobox}
+
+\capture{run-r1-tomcat.png}{Run \#13 sur \texttt{main} : G4 bloque la CVE-2026-118028 (Tomcat), alors que le code est sain}
+
+\textbf{Correction :} Spring Boot 4.1.3 $\rightarrow$ 4.1.4 (Tomcat 11.0.30), 8 tests réussis,
+0 vulnérabilité ; run \run{\runRoneOk}{\#15} entièrement vert.
+
+% ------------------------------------------------------------------
+\chapter{Analyse des images Docker}\label{ch:docker}
+
+\textbf{Risques du \code{Dockerfile.initial} :} image Maven + JDK + Ubuntu à l'exécution,
+utilisateur \textbf{root}, \code{COPY . .}, tag mutable, sources et cache Maven dans l'image,
+pas de \code{HEALTHCHECK}.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{3.8cm} Y}
+\toprule
+\textbf{Bonne pratique} & \textbf{Mise en œuvre} \\
+\midrule
+Versions précises & \code{node:22.24.0-alpine3.25@sha256:...}, \code{maven:3.9.16-eclipse-temurin-21-noble@sha256:...}, \code{eclipse-temurin:21.0.13.1_2-jre-alpine-3.24@sha256:...} \\
+Réduction des composants & Multi-étapes : seuls le JRE et le JAR restent dans l'image finale \\
+Utilisateur non privilégié & \code{USER app:app}, shell \code{/sbin/nologin} \\
+Limitation des permissions & JAR propriété de root, mode \code{0444} \\
+Absence de secrets & Aucun \code{ARG}/\code{ENV} secret ; injection à l'exécution \\
+Correctifs système & \code{apk upgrade --no-cache} \\
+Supervision & \code{HEALTHCHECK} (\code{wget --spider /index.html}) \\
+\bottomrule
+\end{tabularx}
+\caption{Durcissement du Dockerfile}
+\end{table}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{Y C{1.4cm} C{1.3cm} C{0.9cm} C{0.9cm} C{0.9cm} C{0.9cm} L{2.4cm}}
+\toprule
+\textbf{Image} & \textbf{Taille} & \textbf{Util.} & \textbf{C} & \textbf{H} & \textbf{M} & \textbf{L} & \textbf{Config} \\
+\midrule
+\code{Dockerfile.initial} (Ubuntu + Maven + JDK) & 1,11 Go & \nivE{root} & \nivE{2} & \nivE{15} & 519 & 66 & DS-0002 (HIGH), DS-0026 \\
+Durcie v1 (multi-étapes, non-root) & 406 Mo & app & \nivE{1} & \nivE{19} & 22 & 13 & DS-0026 \\
+\textbf{Durcie finale} (\code{apk upgrade}, Spring Boot 4.1.4) & 423 Mo & \nivF{app} & \nivF{0} & \nivF{0} & \nivF{0} & \nivF{0} & \nivF{aucune} \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats Trivy des trois images (même base de vulnérabilités)}
+\end{table}
+
+\begin{lstlisting}[title={Vérification locale de l'utilisateur d'exécution}]
+$ docker run --rm --entrypoint id task-api:initial
+uid=0(root) gid=0(root) groups=0(root)
+$ docker run --rm --entrypoint id task-api:final
+uid=101(app) gid=102(app) groups=102(app)
+\end{lstlisting}
+
+\textbf{Observations :}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item La v1 a \textbf{plus} de HIGH que l'image initiale, alors qu'elle est plus petite : une
+        image minimale mais \textbf{périmée} reste vulnérable. Structure et fraîcheur des
+        correctifs sont deux leviers distincts.
+  \item L'image initiale embarque \code{guava}, \code{commons-io} et \code{plexus-utils}
+        vulnérables, qui viennent de \textbf{Maven lui-même} et non de l'application.
+  \item \textbf{Compromis :} \code{apk upgrade} rend la construction moins reproductible. Le
+        digest de base reste figé et le SBOM de l'image trace les versions installées.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\chapter{Génération et analyse du SBOM}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{3.2cm} L{2.6cm} Y}
+\toprule
+\textbf{SBOM} & \textbf{Outil / format} & \textbf{Contenu et usage} \\
+\midrule
+\code{sbom-jar.cdx.json} & Syft 1.58.0, CycloneDX 1.7 & 77 composants (76 bibliothèques Maven avec \code{purl}, 75 avec licence). Analyse G4, \textbf{attesté} en G6 \\
+\code{sbom-image.cdx.json} & Syft, CycloneDX 1.7 & 1\,374 composants (73 paquets \code{apk}, 78 Maven, fichiers, OS). Inventaire G5 \\
+\bottomrule
+\end{tabularx}
+\caption{SBOM produits}
+\end{table}
+
+\textbf{Directes ou transitives :} le SBOM généré à partir d'un JAR est \textbf{plat}. La
+distinction vient de l'arbre Maven : \code{tomcat-embed-core} est transitive (via
+\code{spring-boot-starter-webmvc}) ; on la corrige donc en montant le starter parent.
+
+\textbf{Limite mesurée :} sur l'image, l'analyse via SBOM ne trouve que \textbf{5 HIGH système
+contre 19} pour le scan direct : Trivy n'associe pas les sous-paquets Alpine à leur paquet
+d'origine. Le pipeline scanne donc l'image directement et réserve le SBOM aux bibliothèques.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{2.4cm} Y Y Y}
+\toprule
+ & \textbf{Rapport de vulnérabilités} & \textbf{SBOM} & \textbf{Attestation de provenance} \\
+\midrule
+Question & Quelles failles connues \textbf{aujourd'hui} ? & \textbf{De quoi} est fait l'artefact ? & \textbf{Qui} l'a construit, \textbf{à partir de quoi} et \textbf{comment} ? \\
+Validité & Change chaque jour & Stable pour une version & Stable, liée au digest \\
+Contenu & CVE, sévérités, versions corrigées & Composants, versions, \code{purl}, licences & Dépôt, commit, workflow, runner, émetteur OIDC, digest \\
+Authenticité & Aucune & Signé ici via attestation & Signé (Sigstore), vérifiable \\
+\bottomrule
+\end{tabularx}
+\caption{Rapport de vulnérabilités, SBOM et attestation}
+\end{table}
+
+% ------------------------------------------------------------------
+\chapter{Vérification de provenance}
+
+\textbf{Mise en œuvre (job G6, sur \code{main}) :}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item Le JAR est récupéré depuis G1 et son empreinte contrôlée (\code{sha256sum -c}).
+  \item \code{actions/attest-build-provenance} produit l'attestation : jeton \textbf{OIDC}
+        (\code{id-token: write}), certificat éphémère \textbf{Fulcio} contenant l'identité du
+        workflow, inscription dans le journal de transparence \textbf{Rekor}, prédicat
+        \code{https://slsa.dev/provenance/v1}.
+  \item \code{actions/attest} atteste le \textbf{SBOM} (prédicat CycloneDX) pour le même artefact.
+  \item \textbf{Gate G6 :} \code{gh attestation verify} exige le bon dépôt, le workflow signataire
+        \code{.github/workflows/ci.yml}, la référence \code{refs/heads/main} et un runner hébergé
+        (\code{--deny-self-hosted-runners}).
+  \item \textbf{Test négatif :} une copie du JAR modifiée doit être \textbf{rejetée} ; le gate
+        échouerait si elle était acceptée.
+  \item \textbf{Publication :} l'artefact \code{task-api-release} n'est produit qu'\textbf{après}
+        la vérification.
+\end{enumerate}
+
+\capture{run-main-g6.png}{Run vert sur \texttt{main} : annotations G6 (provenance vérifiée, identité du signataire, test négatif)}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{2cm} Y}
+\toprule
+\textbf{Composant} & \textbf{Rôle} \\
+\midrule
+Sigstore & Signature \emph{keyless} : Fulcio (autorité liée à une identité OIDC), Rekor (journal de transparence), racines de confiance. Plus de clé privée à protéger \\
+Cosign & Outil de Sigstore pour signer et vérifier images ou blobs. Solution de repli si les Artifact Attestations ne sont pas disponibles (dépôt privé sans GitHub Enterprise Cloud) \\
+SLSA & Provenance signée par la plateforme, runners hébergés éphémères, identité du \emph{builder} vérifiée : \textbf{SLSA Build L2}. L3 demanderait un \emph{reusable workflow} isolé \\
+\bottomrule
+\end{tabularx}
+\caption{Sigstore, Cosign et SLSA}
+\end{table}
+
+\begin{infobox}[Limite]
+Une attestation valide \textbf{ne garantit pas} l'absence de vulnérabilité : elle prouve
+l'origine, pas la qualité. C'est pourquoi G6 ne s'exécute qu'après G1 à G5.
+\end{infobox}
+
+Chaque build de \code{main} publie deux attestations pour le JAR : la provenance SLSA
+(\code{slsa.dev/provenance/v1}) et le SBOM (\code{cyclonedx.org/bom}), signées par
+\code{ci.yml@refs/heads/main}. Elles sont consultables publiquement :
+
+\capture{attestations.png}{Page publique des attestations du dépôt (provenance SLSA et SBOM)}
+
+\capture[0.8\linewidth]{gh-attestation-verify.png}{Vérification locale avec \texttt{gh attestation verify} : JAR original accepté, copie modifiée rejetée}
+
+% ------------------------------------------------------------------
+\chapter{Politique de sécurité du pipeline (Security Gates)}\label{ch:gates}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{C{0.9cm} L{2.9cm} L{4.2cm} Y}
+\toprule
+\textbf{Gate} & \textbf{Contrôle} & \textbf{Critère de blocage} & \textbf{Justification} \\
+\midrule
+G1 & Tests JUnit + build & Test en échec, compilation impossible & Fonctions de sécurité testées \\
+G2 & Gitleaks, historique & \textbf{Tout} secret détecté & Dépôt public : fuite mondiale et irréversible \\
+G3 & Semgrep & Tout résultat \textbf{ERROR} (WARNING signalés) & ERROR = défauts exploitables \\
+G4 & Trivy, SBOM du JAR + npm & CVE \textbf{CRITICAL} avec correctif & Bloquer ce qui est corrigeable, tracer le reste \\
+G5 & Trivy config + image & Misconfiguration HIGH/CRITICAL ; CVE système CRITICAL corrigeable & Un conteneur root annule l'isolation \\
+G6 & Attestation + vérification & Vérification impossible, mauvaise identité, copie modifiée acceptée & Aucun artefact sans provenance \\
+\bottomrule
+\end{tabularx}
+\caption{Security Gates}
+\end{table}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{1.8cm} L{4.6cm} L{3.4cm} Y}
+\toprule
+\textbf{Outil} & \textbf{Mécanisme} & \textbf{Portée} & \textbf{Exemple réel} \\
+\midrule
+Semgrep & \code{// nosemgrep: <règle>} + commentaire & Une ligne, une règle & Constante de test \code{PASSWORD} \\
+Semgrep & \code{.semgrepignore} + justification & Un dossier non exécuté & \code{docs/ci/} \\
+Gitleaks & \code{.gitleaksignore} & Une empreinte & Fixture \code{admin123456} \\
+Trivy & \code{.trivyignore.yaml} avec \code{expired_at} & Une CVE, un paquet, une durée & Aucune exception active \\
+\bottomrule
+\end{tabularx}
+\caption{Mécanismes d'exception (tous soumis à CODEOWNERS)}
+\end{table}
+
+% ------------------------------------------------------------------
+\chapter{Scénarios expérimentaux}
+
+Chaque scénario est joué sur une branche \code{lab/*} : un commit introduit le défaut, la CI
+s'exécute, puis un commit de correction vérifie le retour au vert. Le job G6 ne s'exécute que
+sur \code{main} et apparaît \emph{skipped} sur les branches de laboratoire. Détail au format
+imposé dans \code{docs/scenarios.md}.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{C{0.6cm} L{2.2cm} Y C{0.8cm} C{1.6cm} C{1.6cm}}
+\toprule
+\textbf{\#} & \textbf{Domaine} & \textbf{Défaut introduit} & \textbf{Gate} & \textbf{Défaut} & \textbf{Correctif} \\
+\midrule
+S1 & SAST & Recherche SQL par concaténation & G3 & \runko{\runSone} & \runok{\runSoneFix} \\
+S2 & Secrets & \code{compose.yaml} avec mot de passe fictif & G2 & \runko{\runStwo} & \runok{\runStwoFix} \\
+S3 & Dépendances & \code{log4j-core} 2.14.1 (Log4Shell, KEV) & G4 & \runko{\runSthree} & \runok{\runSthreeFix} \\
+S4 & Conteneur & Suppression de \code{USER} (root) & G5, G3 & \runko{\runSfour} & \runok{\runSfourFix} \\
+S5 & Pipeline & \code{pull_request_target} + checkout du code de la PR & G3 & \runko{\runSfive} & \runok{\runSfiveFix} \\
+S6 & Provenance & JAR modifié après le build & G6 & \cellcolor{rfaible}\textbf{\run{\runMain}{rejeté}} & -- \\
+\bottomrule
+\end{tabularx}
+\caption{Synthèse des scénarios (les cellules sont des liens vers les runs)}
+\end{table}
+
+\section{S1 -- Injection SQL (SAST)}\label{sec:s1}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Risque :} une recherche \code{GET /api/tickets/search?q=} construit la requête par
+        concaténation de la saisie (CWE-89, menace T03).
+  \item \textbf{Outil :} Semgrep, règle maison \code{sql-built-by-string-concatenation} (ERROR), gate G3.
+  \item \textbf{Procédure :} commit \code{00b5445} sur \code{lab/s1-sast-sqli}.
+  \item \textbf{Résultat :} run \run{\runSone}{\#18}, G3 échoue avec deux règles indépendantes sur
+        \code{TicketService.java:84}.
+  \item \textbf{Impact :} lecture ou modification des tickets d'autres utilisateurs.
+  \item \textbf{Correction :} requête JPQL \textbf{paramétrée} (commit \code{758922a}).
+  \item \textbf{Nouveau test :} run du correctif vert ; règle couverte par \code{semgrep --test}.
+\end{enumerate}
+\begin{lstlisting}[language=Java, title={Défaut puis correction}]
+// Défaut (S1)
+String sql = "SELECT * FROM tickets WHERE title LIKE '%" + q + "%'";
+// Correction
+em.createQuery("... WHERE lower(t.title) LIKE :pattern", Ticket.class)
+  .setParameter("pattern", "%" + q.toLowerCase() + "%");
+\end{lstlisting}
+\capture{run-s1-sqli.png}{S1 : G3 bloque l'injection SQL (annotations sur \texttt{TicketService.java:84})}
+
+\section{S2 -- Secret exposé dans le dépôt}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Risque :} un \code{compose.yaml} contient en clair le mot de passe administrateur et
+        une clé d'API (valeurs fictives) ; dépôt public (menace T04).
+  \item \textbf{Outil :} Gitleaks sur tout l'historique de la branche, règle maison, gate G2.
+  \item \textbf{Procédure :} commit \code{80f0549}, puis correctif naïf \code{5bcf44d} qui remplace les
+        valeurs dans un nouveau commit.
+  \item \textbf{Résultat :} run \run{\runStwo}{\#19}, G2 échoue sur \code{compose.yaml:10} (valeur
+        masquée). Le correctif naïf \textbf{échoue toujours} : le secret reste dans l'historique.
+        Faux négatif : la clé générique \code{PAYMENT_API_KEY} n'est pas détectée.
+  \item \textbf{Impact :} prise de contrôle du compte administrateur ; supprimer le fichier ne suffit pas.
+  \item \textbf{Correction :} rotation (inutile ici, valeur fictive) puis réécriture de l'historique
+        de la branche (\code{944b01c}).
+  \item \textbf{Nouveau test :} run de \code{944b01c} vert.
+\end{enumerate}
+\capture{run-s2-secret.png}{S2 : G2 bloque le secret fictif de \texttt{compose.yaml} (valeur masquée)}
+
+\section{S3 -- Dépendance vulnérable}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Risque :} ajout de \code{log4j-core} 2.14.1 (CVE-2021-44228, CVSS 10, KEV ; menace T05).
+  \item \textbf{Outil :} Syft (SBOM du JAR) + Trivy + priorisation EPSS/KEV, gate G4.
+  \item \textbf{Procédure :} commit \code{252d0aa} sur \code{lab/s3-vulnerable-dependency}.
+  \item \textbf{Résultat :} \resultSthree
+  \item \textbf{Impact :} exécution de code à distance si la bibliothèque journalise un jour une saisie.
+  \item \textbf{Correction :} dépendance inutile supprimée (\code{bb35f30}).
+  \item \textbf{Nouveau test :} G4 vert, \code{log4j-core} absent du SBOM, 8 tests réussis.
+\end{enumerate}
+\capture{run-s3-log4j.png}{S3 : G4 bloque Log4Shell (CVE-2021-44228, catalogue KEV)}
+
+\section{S4 -- Image Docker exécutée en root}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Risque :} \code{USER app:app} supprimé « pour déboguer » (menace T14).
+  \item \textbf{Outil :} Trivy \code{config} + \code{image}, gate G5.
+  \item \textbf{Procédure :} commit \code{cc23ec5} sur \code{lab/s4-docker-root}.
+  \item \textbf{Résultat :} \resultSfour
+  \item \textbf{Impact :} root dans le conteneur après une RCE : installation d'outils, remplacement du JAR.
+  \item \textbf{Correction :} \code{USER app:app} rétabli (\code{7bf46e7}).
+  \item \textbf{Nouveau test :} G5 vert ; \code{id} renvoie \code{uid=101(app)}.
+\end{enumerate}
+\capture{run-s4-root.png}{S4 : G5 bloque le conteneur exécuté en root (DS-0002)}
+
+\section{S5 -- Workflow CI/CD vulnérable (\emph{pwn request})}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Risque :} un workflow \code{pull_request_target} récupère et exécute le code de la PR
+        avec un jeton \code{contents: write} (menaces T08, T09, T11).
+  \item \textbf{Outil :} Semgrep \code{p/github-actions}, gate G3 ; zizmor en local.
+  \item \textbf{Procédure :} commit \code{e0325c3}. Par sécurité, le filtre de branche ne correspond à
+        aucune branche : le workflow ne peut pas se déclencher.
+  \item \textbf{Résultat :} \resultSfive
+  \item \textbf{Impact :} n'importe quel compte ouvrant une PR depuis un fork pourrait pousser sur
+        \code{main} ou publier une version piégée.
+  \item \textbf{Correction :} \code{pull_request}, \code{permissions: {}}, \code{contents: read},
+        \code{persist-credentials: false}, \code{--ignore-scripts} (\code{2bf100d}).
+  \item \textbf{Nouveau test :} G3 vert ; zizmor ne signale plus rien.
+\end{enumerate}
+\capture{run-s5-prt.png}{S5 : G3 bloque le workflow \texttt{pull\_request\_target} qui exécute le code de la PR}
+
+\section{S6 -- Artefact modifié (provenance)}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Risque :} le JAR est remplacé ou modifié entre le build et le déploiement (T15, T16).
+  \item \textbf{Outil :} attestation SLSA (Sigstore) + \code{gh attestation verify}, gate G6.
+  \item \textbf{Procédure :} intégrée à G6 à chaque push sur \code{main} : vérification de l'original,
+        ajout d'octets à une copie, vérification de la copie.
+  \item \textbf{Résultat :} \resultSsix
+  \item \textbf{Impact évité :} un JAR piégé portant le même nom serait déployé sans distinction.
+  \item \textbf{Correction :} aucune, contrôle préventif : pas de publication sans vérification.
+  \item \textbf{Nouveau test :} le test négatif fait partie du gate.
+\end{enumerate}
+
+\section{Cas réels rencontrés pendant le projet}
+\begin{itemize}[leftmargin=*, itemsep=3pt]
+  \item \textbf{R1 -- CVE CRITICAL sur \code{main} :} run \run{\runRone}{\#13}, G4 bloque
+        CVE-2026-118028 (Tomcat) sur du code sain ; corrigé par Spring Boot 4.1.4, run
+        \run{\runRoneOk}{\#15} vert.
+  \item \textbf{R2 -- Faux positif Gitleaks :} fixture de test \code{admin123456} ; exception par
+        empreinte, pas par fichier ni par règle.
+  \item \textbf{R3 -- Contamination entre branches :} les runs S1, S3, S4, S5 et même \code{main}
+        (run \run{52578517163}{\#23}) échouaient sur G2 à cause du secret de S2
+        (\code{git log --all}) ; corrigé par \code{--log-opts=HEAD} (run \run{52580067026}{\#24} vert).
+  \item \textbf{R4 -- Notre propre documentation bloquée :} la valeur fictive recopiée dans un
+        document Markdown a été bloquée en local avant le push.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\chapter{Corrections appliquées}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{Y Y C{1.6cm}}
+\toprule
+\textbf{Problème} & \textbf{Correction} & \textbf{Commit} \\
+\midrule
+CRUD incomplet (pas de \code{DELETE}) & Endpoint \code{DELETE} + 2 tests d'autorisation & \code{425f400} \\
+\code{main} non protégée, pas de revue & CODEOWNERS ; règle de branche documentée (manuelle) & \code{88ae671} \\
+Maven Wrapper sans vérification & \code{distributionSha256Sum} & \code{88ae671} \\
+Workflow naïf : 11 constats zizmor & \code{permissions: {}}, SHA figés, \code{pull_request}, \code{persist-credentials: false} & \code{88ae671} \\
+Scripts d'installation npm exécutés & \code{npm ci --ignore-scripts} & \code{634b1e0} \\
+Images mutables, 19 CVE HIGH système & Version exacte + digest, \code{apk upgrade} & \code{634b1e0} \\
+JAR modifiable par l'utilisateur applicatif & \code{--chown=root --chmod=0444} & \code{634b1e0} \\
+CVE-2026-118028 (Tomcat) & Spring Boot 4.1.3 $\rightarrow$ 4.1.4 & \code{7447349} \\
+Faux positif Gitleaks & Exception par empreinte & \code{7447349} \\
+Action dépréciée \code{attest-sbom} & \code{actions/attest} & \code{8c941bd} \\
+Gate G2 contaminé par d'autres branches & \code{--log-opts=HEAD} & \code{7028fd5} \\
+Dependabot : montées majeures cassantes & Regroupement React, majeures ignorées & \code{26d2154} \\
+\bottomrule
+\end{tabularx}
+\caption{Corrections appliquées}
+\end{table}
+
+% ------------------------------------------------------------------
+\chapter{Résultats avant et après}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{4.6cm} Y Y}
+\toprule
+\textbf{Indicateur} & \textbf{Avant} & \textbf{Après} \\
+\midrule
+Security Gates automatisés & \nivE{0} & \nivF{6 (G1 à G6)} \\
+Audit zizmor du workflow & \nivE{11 constats (6 high)} & \nivF{0} \\
+Actions par tag mutable & \nivE{4} & \nivF{0} \\
+Permissions du jeton CI & Par défaut & \code{{}} + lecture seule par job \\
+CVE CRITICAL des dépendances & \nivE{1 (Tomcat)} & \nivF{0} \\
+Vulnérabilités de l'image (C/H/M/L) & \nivE{2 / 15 / 519 / 66} & \nivF{0 / 0 / 0 / 0} \\
+Taille de l'image & 1,11 Go & 423 Mo (-62 \%) \\
+Exécution du conteneur & \nivE{root} & \nivF{app, JAR en lecture seule} \\
+Misconfigurations Dockerfile & \nivE{2} & \nivF{0} \\
+SBOM & Aucun & CycloneDX 1.7 du JAR (attesté) et de l'image \\
+Provenance & Aucune & SLSA v1 signée, vérifiée, test négatif \\
+Intégrité de l'outil de build & Non vérifiée & SHA-256 du Maven Wrapper \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison avant / après}
+\end{table}
+
+\capture{run-main-green.png}{Run complet sur \texttt{main} : les six gates G1 à G6 sont verts}
+
+% ------------------------------------------------------------------
+\chapter{Limites et risques résiduels}\label{ch:limites}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{4cm} Y Y}
+\toprule
+\textbf{Risque résiduel} & \textbf{Cause} & \textbf{Atténuation / action} \\
+\midrule
+Push direct sur \code{main}, gates contournables & Protection de branche et status checks requis demandent les droits d'administration & \textbf{À activer par le propriétaire du dépôt} \\
+Usurpation de commit & Commits non signés & Signature SSH et 2FA, puis « Require signed commits » \\
+Faux négatifs des outils & Motifs connus uniquement (S2) & Règles projet, push protection, revue humaine \\
+Dépendances Maven non verrouillées & Pas de lockfile Maven natif & SBOM attesté, SCA à chaque build, Dependabot \\
+Reproductibilité de l'image & \code{apk upgrade} au build & Digest de base figé, SBOM de l'image \\
+Plateforme de confiance & GitHub, runners, Sigstore & Hypothèse assumée ; SLSA L3 via \emph{reusable workflow} \\
+Dépôt public temporaire & Attestations gratuites sur dépôt public & En privé : Cosign \\
+Commit S2 accessible par SHA & GitHub conserve l'objet & Valeurs fictives ; rotation pour un vrai secret \\
+Application elle-même & H2 en mémoire, pas de limitation de débit sur \code{/login} & Hors périmètre \\
+\bottomrule
+\end{tabularx}
+\caption{Limites et risques résiduels}
+\end{table}
+
+\capture[0.85\linewidth]{branch-ruleset.png}{Règle de protection de la branche \texttt{main} : PR obligatoire, revue CODEOWNERS, status checks G1 à G6 requis}
+
+% ------------------------------------------------------------------
+\chapter{Conclusion}
+
+Le projet montre qu'une application dont le code est sain peut encore être compromise par sa
+chaîne de production : une CVE critique arrivée par une dépendance transitive, une image de
+base périmée qui apporte 19 failles HIGH, un workflow naïf qui cumule 11 constats d'audit.
+Aucun de ces problèmes n'était visible dans le code Java.
+
+La chaîne mise en place transforme ces risques en décisions automatiques, explicables et
+vérifiables : \textbf{6 Security Gates} à critères écrits ; des \textbf{exceptions} limitées et
+relues ; un \textbf{SBOM} et une \textbf{provenance SLSA signée} pour chaque artefact de
+\code{main} ; un \textbf{test négatif} qui prouve que le contrôle d'intégrité rejette une copie
+modifiée.
+
+Les scénarios ont aussi révélé les limites des outils : faux positifs, faux négatif sur une clé
+générique, contamination entre branches, perte de précision de l'analyse via SBOM sur Alpine,
+blocage d'IP par Maven Central. \textbf{Aucun outil n'est suffisant seul} : le nombre d'outils
+compte moins que la compréhension de ce qu'ils garantissent et de ce qu'ils ne garantissent pas.
+
+% ------------------------------------------------------------------
+\appendix
+\chapter{Correspondance avec les livrables}
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{L{5cm} Y}
+\toprule
+\textbf{Exigence du sujet} & \textbf{Livrable dans le dépôt} \\
+\midrule
+Application, API REST, tests, Dockerfile & \code{src/}, \code{pom.xml}, \code{Dockerfile}, \code{README.md} \\
+Modélisation des menaces & \code{docs/threat-model.md} \\
+Pipeline GitHub Actions & \code{.github/workflows/ci.yml}, \code{docs/ci-cd-pipeline.md} \\
+SAST Semgrep & \code{.semgrep/}, \code{.semgrepignore}, \code{docs/evidence/part4/} \\
+Secrets Gitleaks (sans valeurs) & \code{.gitleaks.toml}, \code{.gitleaksignore}, \code{docs/evidence/part5/} \\
+SCA Trivy + priorisation & \code{docs/sca-dependances.md}, \code{docs/evidence/part6/} \\
+Rapport de sécurité Docker & Chapitre~\ref{ch:docker}, \code{docs/evidence/part8/} \\
+SBOM CycloneDX & \code{docs/evidence/part7/sbom-jar.cdx.json}, artefact \code{task-api-release} \\
+Provenance & Job G6, artefact \code{task-api-release} \\
+Au moins 2 Security Gates & 6 gates (chapitre~\ref{ch:gates}) \\
+Au moins 5 scénarios & 6 scénarios + 4 cas réels (\code{docs/scenarios.md}) \\
+Scripts de reproduction & \code{scripts/} \\
+Soutenance & \code{docs/soutenance.md} \\
+\bottomrule
+\end{tabularx}
+\caption{Exigences et livrables}
+\end{table}
+
+\chapter{Reproduire les résultats}
+
+\begin{lstlisting}[language=bash]
+./mvnw verify                          # G1 : build + 8 tests
+scripts/security-scans.sh all          # G2 à G5 : mêmes images qu'en CI, puis gates
+semgrep --test --config .semgrep/task-api-rules.yml .semgrep/task-api-rules.java
+
+# Provenance (GitHub CLI authentifié)
+gh run download <run-id> -R ZAKARIA-ELOMARI/task-api -n task-api-release
+gh attestation verify task-api.jar --repo ZAKARIA-ELOMARI/task-api \
+  --signer-workflow ZAKARIA-ELOMARI/task-api/.github/workflows/ci.yml
+cp task-api.jar modifie.jar && echo x >> modifie.jar
+gh attestation verify modifie.jar --repo ZAKARIA-ELOMARI/task-api   # doit échouer
+\end{lstlisting}
+
+\end{document}

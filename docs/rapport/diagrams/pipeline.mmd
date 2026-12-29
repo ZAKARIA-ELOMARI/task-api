@@ -1,0 +1,9 @@
+flowchart LR
+    ev([push main / lab/**<br/>pull_request vers main<br/>manuel]) --> G1 & G2 & G3 & G5
+    G1[G1 · Build et tests<br/>npm ci, mvnw verify,<br/>JAR + SHA-256] --> G4[G4 · Dépendances et SBOM<br/>Syft CycloneDX,<br/>Trivy SBOM + npm, EPSS/KEV]
+    G2[G2 · Secrets<br/>Gitleaks, historique]
+    G3[G3 · SAST<br/>Semgrep + règles maison]
+    G5[G5 · Image Docker<br/>Trivy config + image,<br/>SBOM image]
+    G1 & G2 & G3 & G4 & G5 --> G6{{G6 · Provenance<br/>main uniquement}}
+    G6 --> att[(Attestations SLSA + SBOM<br/>Sigstore / GitHub)]
+    G6 --> rel[(Livraison vérifiée<br/>task-api-release)]

@@ -512,14 +512,15 @@ test) : [`scenarios.md`](scenarios.md).
 | S1 | SAST | Recherche SQL par concaténation | G3 | ❌ bloqué (2 règles) | JPQL paramétré | ✅ |
 | S2 | Secrets | `compose.yaml` avec mot de passe fictif | G2 | ❌ bloqué ; correctif naïf toujours ❌ | Réécriture de l'historique, secret par variable | ✅ |
 | S3 | Dépendances | `log4j-core` 2.14.1 (Log4Shell, KEV) | G4 | ❌ bloqué | Dépendance inutilisée supprimée | ✅ |
-| S4 | Conteneur | Suppression de `USER` (root) | G5 | ❌ bloqué (DS-0002) | `USER app:app` rétabli | ✅ |
+| S4 | Conteneur | Suppression de `USER` (root) | G5, G3 | ❌ bloqué (DS-0002 + `missing-user-entrypoint`) | `USER app:app` rétabli | ✅ |
 | S5 | Pipeline CI/CD | Workflow `pull_request_target` + checkout du code de la PR | G3 | ❌ bloqué | `pull_request`, jeton en lecture seule | ✅ |
 | S6 | Provenance | JAR modifié après le build | G6 | ❌ copie rejetée par `gh attestation verify` | — (contrôle préventif) | ✅ original vérifié |
 
 **Cas réels rencontrés pendant le projet**, documentés comme des scénarios supplémentaires :
 - **R1 :** CVE-2026-118028 bloque `main` ;
 - **R2 :** faux positif Gitleaks ;
-- **R3 :** contamination entre branches du gate G2.
+- **R3 :** contamination entre branches du gate G2 ;
+- **R4 :** le gate G2 bloque, avant le push, une documentation qui recopiait la valeur fictive.
 
 ---
 
@@ -616,7 +617,7 @@ que la compréhension de ce qu'ils garantissent et de ce qu'ils ne garantissent 
 | SBOM CycloneDX | [`evidence/part7/sbom-jar.cdx.json`](evidence/part7/sbom-jar.cdx.json), artefacts `sca-sbom-reports` et `task-api-release` |
 | Provenance (génération + vérification) | Job G6, artefact `task-api-release`, [scénario S6](scenarios.md#s6--artefact-modifié-provenance) |
 | Au moins 2 Security Gates + résultats | 6 gates ([§12](#12-politique-de-sécurité-du-pipeline-security-gates)), runs listés dans [`scenarios.md`](scenarios.md) |
-| Au moins 5 scénarios | 6 scénarios + 3 cas réels ([`scenarios.md`](scenarios.md)) |
+| Au moins 5 scénarios | 6 scénarios + 4 cas réels ([`scenarios.md`](scenarios.md)) |
 | Comparaison avant/après | [§15](#15-résultats-avant-et-après) |
 | Scripts de reproduction | [`scripts/`](../scripts/) |
 | Soutenance | [`soutenance.md`](soutenance.md) |
