@@ -29,7 +29,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class TicketApiTests {
 
-    private static final String PASSWORD = "Secure-test-password-2026";
+    // Faux positif Semgrep (exception limitée à cette ligne, voir docs/sast-semgrep.md) :
+    // mot de passe fictif d'un utilisateur de test créé dans une base H2 en mémoire.
+    private static final String PASSWORD = "Secure-test-password-2026"; // nosemgrep: semgrep.hardcoded-password-literal
 
     @Autowired
     private MockMvc mockMvc;

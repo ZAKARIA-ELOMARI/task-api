@@ -1,0 +1,22 @@
+# Configuration Gitleaks (Partie 5)
+# Règles par défaut de Gitleaks + règle propre au projet pour le mot de passe
+# administrateur. Toute exception est limitée, justifiée et documentée
+# (docs/secrets-gitleaks.md).
+title = "Gitleaks : task-api"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "task-api-admin-password"
+description = "Mot de passe administrateur Ticket Desk (APP_ADMIN_PASSWORD) écrit en clair"
+regex = '''(?i)APP_ADMIN_PASSWORD["']?\s*[:=]\s*["']?([^\s"'$]{12,})'''
+secretGroup = 1
+keywords = ["app_admin_password"]
+
+  # Exception limitée : la valeur d'exemple de la documentation est un texte
+  # explicite (« remplacer-par-… »), pas un secret.
+  [[rules.allowlists]]
+  description = "Valeur d'exemple explicite du README"
+  regexTarget = "secret"
+  regexes = ['''^remplacer-par-''']

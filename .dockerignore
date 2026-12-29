@@ -6,3 +6,7 @@ target
 **/target
 frontend/node_modules
 frontend/dist
+docs
+reports
+.github
+*.md

@@ -1,0 +1,17 @@
+# Exceptions Trivy (Parties 6, 8 et 10)
+# Politique : une exception n'est acceptée que si elle est justifiée (statement),
+# limitée à un identifiant et, si possible, à un paquet (purls) ou un fichier
+# (paths), et temporaire (expired_at). Une exception expirée cesse de s'appliquer
+# et le Security Gate redevient bloquant.
+#
+# Modèle :
+# vulnerabilities:
+#   - id: CVE-AAAA-NNNNN
+#     purls:
+#       - "pkg:maven/groupe/artefact@version"
+#     statement: "Composant non atteignable : … (analyse dans docs/sca-dependances.md)"
+#     expired_at: 2027-01-31
+#
+# Aucune exception active : toutes les vulnérabilités bloquantes ont été corrigées.
+vulnerabilities: []
+misconfigurations: []

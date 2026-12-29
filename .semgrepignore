@@ -1,0 +1,20 @@
+# Fichiers exclus de l'analyse Semgrep (Partie 4).
+# Ce fichier remplace la liste d'exclusion par défaut de Semgrep : les tests restent
+# volontairement analysés (le code de test peut contenir des défauts ou des secrets).
+:include .gitignore
+.git/
+node_modules/
+target/
+dist/
+reports/
+
+# Exception documentée : workflow volontairement vulnérable, conservé comme référence
+# « avant durcissement » de la Partie 3. Il n'est jamais exécuté (hors de
+# .github/workflows/). Ses findings (pull_request_target, injection, tags mutables)
+# sont des vrais positifs attendus, analysés dans docs/ci-cd-pipeline.md.
+docs/ci/
+# Preuves et rapports archivés (texte brut, pas de code exécutable)
+docs/evidence/
+
+# Tests unitaires des règles personnalisées (code volontairement vulnérable)
+.semgrep/
