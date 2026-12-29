@@ -35,7 +35,7 @@ WORKDIR /app
 # applicatif ne peut pas le modifier.
 COPY --from=backend-build --chown=root:root --chmod=0444 /workspace/target/task-api.jar ./app.jar
 
-USER app:app
+# DÉFAUT VOLONTAIRE (scénario S4) : USER supprimé « pour déboguer », le conteneur tourne en root
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
     CMD wget -q --spider http://127.0.0.1:8080/index.html || exit 1
